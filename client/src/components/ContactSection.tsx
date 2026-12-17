@@ -5,16 +5,15 @@ import { Mail } from "lucide-react";
 import { SiGithub, SiLinkedin, SiWhatsapp } from "react-icons/si";
 import fallbackProfileImage from "@assets/image_1756332525184.png";
 import { useLang } from "@/contexts/LanguageContext";
-import type { SiteSetting } from "@shared/schema";
 
 type LineType = "out" | "user" | "ok" | "err" | "blank";
 interface TLine { id: number; text: string; type: LineType; display: string; isProgress?: boolean; }
 type Step = "boot" | "name" | "method" | "contact" | "project" | "sending" | "done" | "fail" | "bye";
 
 const SOCIALS = [
-  { Icon: Mail,        label: "Email",    href: "mailto:contact@crossfire.wiki", tip: "contact@crossfire.wiki" },
+  { Icon: Mail,        label: "Email",    href: "mailto:contact@iammo.dev", tip: "contact@iammo.dev" },
   { Icon: SiGithub,   label: "GitHub",   href: "https://github.com/Bemora",     tip: "github.com/Bemora" },
-  { Icon: SiLinkedin, label: "LinkedIn", href: "https://linkedin.com/in/mustafa-bemo", tip: "linkedin.com/in/mustafa-bemo" },
+  { Icon: SiLinkedin, label: "LinkedIn", href: "https://www.linkedin.com/in/mostafa-mohamed-409540336/", tip: "linkedin.com/in/mostafa-mohamed-409540336" },
   { Icon: SiWhatsapp, label: "WhatsApp", href: "https://wa.me/201500302461",     tip: "+201500302461" },
 ];
 
@@ -30,7 +29,7 @@ export default function ContactSection() {
   const tRef = useRef(t);
   useEffect(() => { tRef.current = t; }, [t]);
 
-  const { data: siteSettings = [] } = useQuery<SiteSetting[]>({
+  const { data: siteSettings = [] } = useQuery<{ key: string; value: string }[]>({
     queryKey: ["sb-site-settings"],
     queryFn: () => import("@/lib/supabase").then(m => m.fetchSiteSettings()),
     staleTime: 60_000,
@@ -385,7 +384,7 @@ export default function ContactSection() {
               <div className="relative">
                 <img
                   src={profileImageUrl}
-                  alt="Mustafa Mohamed"
+                  alt="Mostafa Mohamed"
                   className="w-20 h-20 rounded-full object-cover pointer-events-none"
                   style={{
                     objectPosition: "center 20%",
@@ -401,7 +400,7 @@ export default function ContactSection() {
                 />
               </div>
               <div>
-                <p className="font-semibold" style={{ color: "#e6edf3" }}>Mustafa Mohamed</p>
+                <p className="font-semibold" style={{ color: "#e6edf3" }}>Mostafa Mohamed</p>
                 <p className="text-xs mt-0.5" style={{ color: "#58a6ff", fontFamily: "inherit" }}>
                   Full-Stack Developer
                 </p>
@@ -459,13 +458,13 @@ export default function ContactSection() {
               <div className="text-center">
                 <p className="text-xs mb-2" style={{ color: "#6e7681" }}>Prefer a direct email?</p>
                 <a
-                  href="mailto:contact@crossfire.wiki"
+                  href="mailto:contact@iammo.dev"
                   className="font-medium transition-colors"
                   style={{ color: "#58a6ff", fontSize: "13px", letterSpacing: "0.01em" }}
                   onMouseEnter={e => { e.currentTarget.style.color = "#79b8ff"; e.currentTarget.style.textDecoration = "underline"; }}
                   onMouseLeave={e => { e.currentTarget.style.color = "#58a6ff"; e.currentTarget.style.textDecoration = "none"; }}
                 >
-                  contact@crossfire.wiki
+                  contact@iammo.dev
                 </a>
               </div>
             </div>

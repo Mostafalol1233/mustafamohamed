@@ -83,7 +83,7 @@ CREATE TABLE IF NOT EXISTS profile_settings (
   role           TEXT DEFAULT 'Full-Stack Developer',
   email          TEXT DEFAULT 'overthegardenwall317@gmail.com',
   github_url     TEXT DEFAULT 'https://github.com/Bemora',
-  linkedin_url   TEXT DEFAULT 'https://linkedin.com/in/mustafa-bemo',
+  linkedin_url   TEXT DEFAULT 'https://www.linkedin.com/in/mostafa-mohamed-409540336/',
   whatsapp_url   TEXT DEFAULT 'https://wa.me/',
   contact_quote  TEXT DEFAULT 'I build things that didn''t exist before I opened my editor.',
   is_available   BOOLEAN DEFAULT true,

@@ -35,7 +35,7 @@ export default function BlogPostPage() {
 
   useEffect(() => {
     if (!post) return;
-    document.title = `${post.title} — Mustafa Mohamed`;
+    document.title = `${post.title} — Mostafa Mohamed`;
 
     const setMeta = (sel: string, attr: string, val: string, content: string) => {
       let el = document.querySelector<HTMLMetaElement | HTMLLinkElement>(sel);
@@ -54,7 +54,7 @@ export default function BlogPostPage() {
     if (post.coverImage) setMeta('meta[property="og:image"]', "property", "og:image", post.coverImage);
     setMeta('link[rel="canonical"]', "rel", "canonical", `${window.location.origin}/blog/${slug}`);
 
-    return () => { document.title = "Mustafa Mohamed — Full-Stack Developer"; };
+    return () => { document.title = "Mostafa Mohamed — Full-Stack Developer"; };
   }, [post, slug]);
 
   if (isLoading) {
@@ -182,7 +182,7 @@ export default function BlogPostPage() {
               {lang === "ar" ? "كتبه" : "Written by"} {post.author}
             </p>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Full-Stack Developer & Content Strategist
+              Full-Stack Developer
             </p>
           </div>
           <button

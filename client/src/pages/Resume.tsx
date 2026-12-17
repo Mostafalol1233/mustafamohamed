@@ -1,259 +1,119 @@
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
+
+const skills = [
+  ["Frontend", "React, TypeScript, JavaScript, HTML, CSS, responsive UI"],
+  ["Backend", "Node.js, Express, REST APIs, Supabase, PostgreSQL"],
+  ["Tooling", "Git, GitHub, Vite, npm, Vercel, Linux CLI"],
+  ["Product", "Admin dashboards, portfolio systems, data-backed interfaces, Arabic/English UI considerations"],
+];
+
+const projects = [
+  {
+    name: "Personal Portfolio — iammo.dev",
+    href: "https://iammo.dev",
+    bullets: [
+      "Full-stack portfolio built with React and TypeScript, with Express server routes and Supabase/PostgreSQL data features.",
+      "Includes portfolio content, project management, reviews, blog content, and an admin dashboard in the demonstrated codebase.",
+    ],
+  },
+  {
+    name: "BMO AI",
+    href: "https://bmo-ai-lilac.vercel.app/",
+    bullets: ["Interactive Adventure Time fan portfolio featuring a 3D BMO character; 3D model credited to Mohamed Tahiri."],
+  },
+  {
+    name: "Eco Eats",
+    bullets: ["Public-facing sustainability project represented in the portfolio assets and project work."],
+  },
+];
 
 export default function ResumePage() {
   useEffect(() => {
-    document.title = "Mustafa Mohamed — Resume";
+    document.title = "Mostafa Mohamed — Resume";
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#f4f4f0] flex flex-col items-center py-10 px-4 print:p-0 print:bg-white">
-      {/* Print button — hidden when printing */}
-      <div className="mb-6 flex gap-3 print:hidden">
-        <button
-          onClick={() => window.print()}
-          className="px-5 py-2.5 bg-black text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors"
-        >
+    <div className="min-h-screen bg-[#f4f4f0] px-4 py-10 print:bg-white print:p-0">
+      <div className="mb-6 flex justify-center gap-3 print:hidden">
+        <button onClick={() => window.print()} className="rounded-lg bg-black px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-gray-800">
           Download / Print PDF
         </button>
-        <a
-          href="/"
-          className="px-5 py-2.5 border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:border-gray-400 transition-colors"
-        >
+        <a href="/" className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:border-gray-400">
           ← Back to Portfolio
         </a>
       </div>
 
-      {/* Resume sheet */}
-      <div
-        className="w-full max-w-[820px] bg-white shadow-xl print:shadow-none print:max-w-none"
-        style={{ minHeight: "1056px", fontFamily: "'Inter', 'Helvetica Neue', Arial, sans-serif" }}
-      >
-        {/* Header */}
-        <div className="px-12 pt-12 pb-8 border-b border-gray-200 print:px-10 print:pt-10">
-          <div className="flex items-start justify-between gap-6">
-            <div>
-              <h1 className="text-4xl font-bold text-gray-900 tracking-tight">Mustafa Mohamed</h1>
-              <p className="text-lg text-blue-600 font-medium mt-1">Full-Stack Developer · Open Source Author</p>
-            </div>
-            <div className="text-right text-sm text-gray-500 leading-relaxed shrink-0">
-              <div className="flex items-center justify-end gap-1.5">
-                <span>Cairo, Egypt · Remote-friendly</span>
-              </div>
-              <div className="flex items-center justify-end gap-1.5 mt-0.5">
-                <span>contact@crossfire.wiki</span>
-              </div>
-              <div className="flex items-center justify-end gap-1.5 mt-0.5">
-                <span>+20 150 030 2461</span>
-              </div>
-              <div className="flex items-center justify-end gap-1.5 mt-0.5">
-                <a href="https://linkedin.com/in/mustafa-bemo" className="text-blue-600 hover:underline">linkedin.com/in/mustafa-bemo</a>
-              </div>
-              <div className="flex items-center justify-end gap-1.5 mt-0.5">
-                <a href="https://github.com/Bemora" className="text-blue-600 hover:underline">github.com/Bemora</a>
-              </div>
-            </div>
+      <main className="mx-auto w-full max-w-[820px] bg-white shadow-xl print:max-w-none print:shadow-none" style={{ fontFamily: "Arial, Helvetica, sans-serif" }}>
+        <header className="border-b border-gray-200 px-8 pb-7 pt-10 sm:px-12 print:px-10 print:pt-8">
+          <h1 className="text-4xl font-bold tracking-tight text-gray-900">Mostafa Mohamed</h1>
+          <p className="mt-1 text-base font-medium text-gray-600">Full-Stack Developer</p>
+          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600">
+            <a href="mailto:contact@iammo.dev" className="text-blue-700 hover:underline">contact@iammo.dev</a>
+            <a href="https://iammo.dev" target="_blank" rel="noreferrer" className="text-blue-700 hover:underline">iammo.dev</a>
+            <a href="https://www.linkedin.com/in/mostafa-mohamed-409540336/" target="_blank" rel="noreferrer" className="text-blue-700 hover:underline">LinkedIn</a>
           </div>
-
-          {/* Summary */}
-          <p className="mt-6 text-sm text-gray-600 leading-relaxed max-w-2xl">
-            Full-stack developer with 4+ years of experience building production-ready web applications,
-            open-source tools, and game projects. Specialized in JavaScript / TypeScript ecosystems —
-            React, Node.js, and Supabase — with additional experience in Python automation, C++ systems,
-            and Godot game development. Creator of <strong>Bemora</strong>, a published npm package exposing
-            94+ API integrations for developers.
+          <p className="mt-5 max-w-2xl text-sm leading-relaxed text-gray-700">
+            Full-stack developer building practical web products with React, TypeScript, Node.js, Express, Supabase, and PostgreSQL. I work across responsive interfaces, backend routes, data-backed features, and maintainable portfolio tooling. My public work reflects a product-minded approach: clear user flows, accessible layouts, and shipping useful software.
           </p>
-        </div>
+        </header>
 
-        <div className="px-12 py-8 grid grid-cols-[1fr_220px] gap-10 print:px-10 print:gap-8">
-          {/* LEFT COLUMN */}
-          <div className="space-y-8">
+        <div className="space-y-7 px-8 py-8 sm:px-12 print:px-10 print:py-7">
+          <section>
+            <SectionTitle>Technical Skills</SectionTitle>
+            <div className="grid gap-x-5 gap-y-2 text-sm sm:grid-cols-[125px_1fr]">
+              {skills.map(([label, value]) => <div key={label} className="contents"><strong className="text-gray-900">{label}</strong><span className="text-gray-700">{value}</span></div>)}
+            </div>
+          </section>
 
-            {/* Experience */}
-            <section>
-              <h2 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-4 pb-1.5 border-b border-gray-100">
-                Experience
-              </h2>
-              <div className="space-y-6">
+          <section>
+            <SectionTitle>Experience</SectionTitle>
+            <h3 className="font-semibold text-gray-900">Independent Full-Stack Developer</h3>
+            <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-gray-700">
+              <li>Design and build web applications and portfolio projects from interface through backend and database layers.</li>
+              <li>Implement React and TypeScript interfaces, Express routes, Supabase integrations, and PostgreSQL-backed data flows.</li>
+              <li>Build and maintain administrative tooling for managing projects, content, reviews, and related portfolio data.</li>
+              <li>Develop responsive, mobile-friendly experiences with attention to clear navigation and practical user flows.</li>
+            </ul>
+          </section>
 
-                <div>
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <h3 className="font-semibold text-gray-900">Full-Stack Developer</h3>
-                      <p className="text-sm text-blue-600">Freelance / Self-Employed</p>
-                    </div>
-                    <span className="text-xs text-gray-400 shrink-0 mt-1">2020 — Present</span>
-                  </div>
-                  <ul className="mt-2.5 space-y-1.5 text-sm text-gray-600 list-none">
-                    <li className="flex gap-2"><span className="text-blue-500 mt-0.5">▸</span>Designed and shipped 15+ client projects including e-commerce platforms, SaaS dashboards, gaming sites, and automation tools.</li>
-                    <li className="flex gap-2"><span className="text-blue-500 mt-0.5">▸</span>Built and maintains Bemora (npmjs.com/package/bemora) — an open-source package providing a unified interface to 94+ public APIs (weather, crypto, AI, gaming, and more).</li>
-                    <li className="flex gap-2"><span className="text-blue-500 mt-0.5">▸</span>Developed bilingual (Arabic / English) web applications serving MENA-region clients, with RTL layout support and i18n architecture.</li>
-                    <li className="flex gap-2"><span className="text-blue-500 mt-0.5">▸</span>Integrated Supabase backends (PostgreSQL, Auth, Storage) for real-time data, row-level security, and file management.</li>
-                    <li className="flex gap-2"><span className="text-blue-500 mt-0.5">▸</span>Created Discord and Telegram bots with custom command systems, automation workflows, and third-party API hooks.</li>
+          <section>
+            <SectionTitle>Selected Projects</SectionTitle>
+            <div className="space-y-4">
+              {projects.map((project) => (
+                <div key={project.name}>
+                  <h3 className="font-semibold text-gray-900">
+                    {project.name}{project.href && <a href={project.href} target="_blank" rel="noreferrer" className="ml-2 text-xs font-normal text-blue-700 hover:underline">Live site</a>}
+                  </h3>
+                  <ul className="mt-1 list-disc space-y-1 pl-5 text-sm leading-relaxed text-gray-700">
+                    {project.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}
                   </ul>
                 </div>
+              ))}
+            </div>
+          </section>
 
-                <div>
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <h3 className="font-semibold text-gray-900">Game Developer</h3>
-                      <p className="text-sm text-blue-600">Independent — Godot Engine</p>
-                    </div>
-                    <span className="text-xs text-gray-400 shrink-0 mt-1">2021 — Present</span>
-                  </div>
-                  <ul className="mt-2.5 space-y-1.5 text-sm text-gray-600">
-                    <li className="flex gap-2"><span className="text-blue-500 mt-0.5">▸</span>Developed 2D and multiplayer game projects using Godot Engine (GDScript / C++) with custom physics and UI systems.</li>
-                    <li className="flex gap-2"><span className="text-blue-500 mt-0.5">▸</span>Built web-connected game backends integrating leaderboards, player auth, and real-time data sync.</li>
-                  </ul>
-                </div>
+          <section>
+            <SectionTitle>Certification</SectionTitle>
+            <p className="text-sm text-gray-700"><strong className="text-gray-900">ALX AI Starter Kit Certificate</strong></p>
+          </section>
 
-              </div>
-            </section>
+          <section>
+            <SectionTitle>Education</SectionTitle>
+            <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-sm"><strong className="text-gray-900">Egypt University of Informatics (EUI)</strong><span className="text-gray-600">2024 – 2028</span></div>
+          </section>
 
-            {/* Projects */}
-            <section>
-              <h2 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-4 pb-1.5 border-b border-gray-100">
-                Selected Projects
-              </h2>
-              <div className="space-y-4">
-
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="font-semibold text-gray-900">Bemora</h3>
-                    <span className="text-xs bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full font-medium">npm package</span>
-                    <a href="https://npmjs.com/package/bemora" className="text-xs text-gray-400 hover:text-blue-500 ml-auto">npmjs.com/package/bemora</a>
-                  </div>
-                  <p className="text-sm text-gray-600 mt-1">Open-source developer toolkit exposing 94+ API integrations — crypto prices, weather, AI models, gaming stats — through a single unified interface. Published on npm with TypeScript types included.</p>
-                  <p className="text-xs text-gray-400 mt-1">TypeScript · Node.js · REST APIs · npm</p>
-                </div>
-
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="font-semibold text-gray-900">E-commerce Platform</h3>
-                    <span className="text-xs bg-green-50 text-green-700 px-2 py-0.5 rounded-full font-medium">client work</span>
-                  </div>
-                  <p className="text-sm text-gray-600 mt-1">Full-stack online store with product management, cart, checkout, and admin panel. Built with React, Node.js, and Supabase with real-time inventory updates.</p>
-                  <p className="text-xs text-gray-400 mt-1">React · TypeScript · Supabase · Node.js</p>
-                </div>
-
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="font-semibold text-gray-900">Online Academy Platform</h3>
-                    <span className="text-xs bg-purple-50 text-purple-700 px-2 py-0.5 rounded-full font-medium">client work</span>
-                  </div>
-                  <p className="text-sm text-gray-600 mt-1">Learning management system with course enrollment, video lessons, progress tracking, and bilingual UI (Arabic/English) for MENA-market education clients.</p>
-                  <p className="text-xs text-gray-400 mt-1">React · Supabase · i18n · RTL</p>
-                </div>
-
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="font-semibold text-gray-900">Discord / Telegram Bots</h3>
-                    <span className="text-xs bg-yellow-50 text-yellow-700 px-2 py-0.5 rounded-full font-medium">automation</span>
-                  </div>
-                  <p className="text-sm text-gray-600 mt-1">Multiple production bots with command systems, moderation, crypto/weather alerts, and API-driven responses. Deployed on VPS with 24/7 uptime.</p>
-                  <p className="text-xs text-gray-400 mt-1">Python · Node.js · Discord.js · Telegram Bot API</p>
-                </div>
-
-              </div>
-            </section>
-
-          </div>
-
-          {/* RIGHT COLUMN */}
-          <div className="space-y-7">
-
-            {/* Skills */}
-            <section>
-              <h2 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3 pb-1.5 border-b border-gray-100">
-                Technical Skills
-              </h2>
-              <div className="space-y-3 text-sm">
-                <div>
-                  <p className="font-medium text-gray-700 text-xs uppercase tracking-wide mb-1.5">Frontend</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {["React", "TypeScript", "Tailwind CSS", "Vite", "HTML5", "CSS3"].map(s => (
-                      <span key={s} className="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded">{s}</span>
-                    ))}
-                  </div>
-                </div>
-                <div>
-                  <p className="font-medium text-gray-700 text-xs uppercase tracking-wide mb-1.5">Backend</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {["Node.js", "Express", "Supabase", "PostgreSQL", "REST APIs"].map(s => (
-                      <span key={s} className="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded">{s}</span>
-                    ))}
-                  </div>
-                </div>
-                <div>
-                  <p className="font-medium text-gray-700 text-xs uppercase tracking-wide mb-1.5">Languages</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {["JavaScript", "TypeScript", "Python", "C++", "Ruby", "GDScript"].map(s => (
-                      <span key={s} className="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded">{s}</span>
-                    ))}
-                  </div>
-                </div>
-                <div>
-                  <p className="font-medium text-gray-700 text-xs uppercase tracking-wide mb-1.5">Tools & Platforms</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {["Git", "GitHub", "Godot", "npm", "Vercel", "Linux", "VS Code"].map(s => (
-                      <span key={s} className="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded">{s}</span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* Open Source */}
-            <section>
-              <h2 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3 pb-1.5 border-b border-gray-100">
-                Open Source
-              </h2>
-              <div className="text-sm text-gray-600 space-y-2">
-                <div className="flex items-start gap-2">
-                  <span className="text-blue-500 mt-0.5">▸</span>
-                  <span><strong>Bemora</strong> — npm package, 94+ API integrations, MIT licensed</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <span className="text-blue-500 mt-0.5">▸</span>
-                  <span>Active GitHub profile with public repositories across web, game, and automation projects</span>
-                </div>
-              </div>
-            </section>
-
-            {/* Languages */}
-            <section>
-              <h2 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3 pb-1.5 border-b border-gray-100">
-                Languages
-              </h2>
-              <div className="space-y-1.5 text-sm text-gray-600">
-                <div className="flex justify-between"><span>Arabic</span><span className="text-gray-400">Native</span></div>
-                <div className="flex justify-between"><span>English</span><span className="text-gray-400">Professional</span></div>
-              </div>
-            </section>
-
-            {/* Links */}
-            <section>
-              <h2 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3 pb-1.5 border-b border-gray-100">
-                Links
-              </h2>
-              <div className="space-y-1.5 text-sm">
-                <div><a href="https://github.com/Bemora" className="text-blue-600 hover:underline">GitHub</a></div>
-                <div><a href="https://linkedin.com/in/mustafa-bemo" className="text-blue-600 hover:underline">LinkedIn</a></div>
-                <div><a href="https://npmjs.com/package/bemora" className="text-blue-600 hover:underline">npm Package</a></div>
-                <div><a href="https://x.com/Bemora_BEMO" className="text-blue-600 hover:underline">X / Twitter</a></div>
-              </div>
-            </section>
-
-          </div>
+          <section>
+            <SectionTitle>Languages</SectionTitle>
+            <div className="grid gap-x-5 gap-y-1 text-sm sm:grid-cols-[125px_1fr]"><strong className="text-gray-900">Arabic</strong><span className="text-gray-700">Native</span><strong className="text-gray-900">English</strong><span className="text-gray-700">Professional working proficiency</span></div>
+          </section>
         </div>
-      </div>
+      </main>
 
-      {/* Print styles */}
-      <style>{`
-        @media print {
-          body { background: white !important; }
-          .print\\:hidden { display: none !important; }
-        }
-      `}</style>
+      <style>{`@media print { body { background: white !important; } .print\\:hidden { display: none !important; } section { break-inside: avoid; } a { color: #1859a8 !important; } }`}</style>
     </div>
   );
+}
+
+function SectionTitle({ children }: { children: ReactNode }) {
+  return <h2 className="mb-3 border-b border-gray-200 pb-1.5 text-xs font-bold uppercase tracking-[0.16em] text-gray-500">{children}</h2>;
 }

@@ -155,12 +155,6 @@ export default function HeroSection() {
 
   const isAvailable = settings.find(s => s.key === "available_for_projects")?.value !== "false";
 
-  const stats = [
-    { value: "4+",  label: t.hero.stats.years },
-    { value: "15+", label: t.hero.stats.projects },
-    { value: "94+", label: lang === "ar" ? "واجهة API مدمجة" : "APIs Integrated" },
-  ];
-
   const techStack = ["React", "TypeScript", "Python", "C++", "Node.js", "Ruby", "Godot"];
 
   return (
@@ -191,7 +185,7 @@ export default function HeroSection() {
 
           <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.05 }}
             className="text-5xl md:text-7xl font-bold text-foreground tracking-tight leading-[1.05] mb-4">
-            Mustafa<br /><span style={{ color: "hsl(234 89% 57%)" }}>Mohamed</span>
+            Mostafa<br /><span style={{ color: "hsl(234 89% 57%)" }}>Mohamed</span>
           </motion.h1>
 
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}
@@ -224,18 +218,8 @@ export default function HeroSection() {
             </a>
           </motion.div>
 
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}
-            className="flex items-center gap-10 mb-10 flex-wrap">
-            {stats.map(({ value, label }) => (
-              <div key={label} className="text-center">
-                <div className="text-2xl font-bold text-foreground">{value}</div>
-                <div className="text-xs text-muted-foreground">{label}</div>
-              </div>
-            ))}
-          </motion.div>
-
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}
-            className="flex flex-wrap gap-2">
+            className="flex flex-wrap gap-2 mb-10">
             {techStack.map((tech) => (
               <span key={tech} className="tag">{tech}</span>
             ))}

@@ -41,6 +41,7 @@ function Router() {
         <Route path="/ar" component={Home} />
         <Route path="/ar/:rest*" component={Home} />
         <Route path="/" component={Home} />
+        <Route path="/blog" component={Home} />
         <Route path="/blog/:slug" component={BlogPostPage} />
         <Route path="/resume" component={ResumePage} />
         <Route path="/admin/login" component={AdminLogin} />

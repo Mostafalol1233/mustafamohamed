@@ -33,7 +33,7 @@ export function toBlogPost(r: any) {
     contentAr: r.content_ar ?? null,
     coverImage: r.cover_image ?? null,
     tags: r.tags ?? [],
-    author: r.author ?? "Mustafa Mohamed",
+    author: r.author ?? "Mostafa Mohamed",
     isPublished: r.is_published ?? false,
     readTime: r.read_time ?? 5,
     publishedAt: r.published_at,
@@ -225,7 +225,7 @@ export async function createBlogPost(p: {
     title: p.title, slug: p.slug, excerpt: p.excerpt, content: p.content ?? "",
     title_ar: p.titleAr ?? null, excerpt_ar: p.excerptAr ?? null, content_ar: p.contentAr ?? null,
     cover_image: p.coverImage ?? null, tags: p.tags ?? [],
-    author: "Mustafa Mohamed", is_published: p.isPublished ?? false,
+    author: "Mostafa Mohamed", is_published: p.isPublished ?? false,
     read_time: p.readTime ?? 5, published_at: new Date().toISOString(),
   }]).select().single();
   if (error) throw new Error(error.message);
@@ -293,11 +293,11 @@ export interface ProfileSettings {
 
 const PROFILE_DEFAULTS: ProfileSettings = {
   id: 1,
-  displayName: "Mustafa Mohamed",
+  displayName: "Mostafa Mohamed",
   role: "Full-Stack Developer",
-  email: "contact@crossfire.wiki",
+  email: "contact@iammo.dev",
   githubUrl: "https://github.com/Bemora",
-  linkedinUrl: "https://linkedin.com/in/mustafa-bemo",
+  linkedinUrl: "https://www.linkedin.com/in/mostafa-mohamed-409540336/",
   whatsappUrl: "https://wa.me/201500302461",
   contactQuote: "I build things that didn't exist before I opened my editor.",
   isAvailable: true,

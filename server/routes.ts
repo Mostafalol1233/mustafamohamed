@@ -470,132 +470,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // ── Resume ────────────────────────────────────────────────────────────────────
 
-  app.get("/api/resume", (req, res) => {
-    const html = `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Mustafa Mohamed — Resume</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; font-size: 13px; color: #1a1a2e; background: #fff; max-width: 780px; margin: 0 auto; padding: 40px; }
-  .print-btn { display: flex; gap: 8px; justify-content: flex-end; margin-bottom: 24px; }
-  .print-btn button { padding: 8px 18px; border-radius: 8px; border: none; cursor: pointer; font-size: 13px; font-weight: 600; }
-  .btn-primary { background: #0f172a; color: #fff; }
-  .btn-outline { background: transparent; border: 1px solid #e2e8f0 !important; color: #475569; }
-  header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #4f46e5; padding-bottom: 18px; margin-bottom: 22px; }
-  .name { font-size: 26px; font-weight: 800; color: #0f172a; letter-spacing: -0.04em; }
-  .title { font-size: 14px; color: #4f46e5; font-weight: 600; margin-top: 3px; }
-  .contact-info { text-align: right; font-size: 12px; color: #475569; line-height: 1.8; }
-  .contact-info a { color: #4f46e5; text-decoration: none; }
-  section { margin-bottom: 20px; }
-  h2 { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #4f46e5; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px; margin-bottom: 12px; }
-  .summary { color: #374151; line-height: 1.65; font-size: 13px; }
-  .experience-item { margin-bottom: 14px; }
-  .exp-header { display: flex; justify-content: space-between; align-items: baseline; }
-  .exp-title { font-weight: 700; color: #0f172a; font-size: 13px; }
-  .exp-company { color: #4f46e5; font-size: 12px; margin-top: 1px; }
-  .exp-date { font-size: 11px; color: #6b7280; white-space: nowrap; }
-  .exp-desc { margin-top: 5px; color: #374151; line-height: 1.6; font-size: 12px; }
-  .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
-  .tag { font-size: 10px; padding: 2px 8px; border-radius: 99px; background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; font-weight: 500; }
-  .skills-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .skill-category h3 { font-size: 11px; font-weight: 700; color: #0f172a; margin-bottom: 5px; }
-  .skill-category p { font-size: 11px; color: #475569; line-height: 1.7; }
-  .certs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  .cert { padding: 8px 10px; border: 1px solid #e2e8f0; border-radius: 8px; }
-  .cert-title { font-size: 12px; font-weight: 600; color: #0f172a; }
-  .cert-issuer { font-size: 11px; color: #4f46e5; margin-top: 1px; }
-  .cert-date { font-size: 10px; color: #6b7280; margin-top: 2px; }
-  @media print { .print-btn { display: none !important; } body { padding: 0; } }
-</style>
-</head>
-<body>
-<div class="print-btn no-print">
-  <button class="btn-outline" onclick="window.close()">Close</button>
-  <button class="btn-primary" onclick="window.print()">🖨️ Download / Print PDF</button>
-</div>
-
-<header>
-  <div>
-    <div class="name">Mustafa Mohamed</div>
-    <div class="title">Full-Stack Developer & Content Strategist</div>
-  </div>
-  <div class="contact-info">
-    <div><a href="mailto:overthegardenwall317@gmail.com">overthegardenwall317@gmail.com</a></div>
-    <div><a href="https://github.com/Bemora">github.com/Bemora</a></div>
-    <div><a href="https://x.com/Bemora_BEMO">x.com/Bemora_BEMO</a></div>
-    <div>Available for remote work</div>
-  </div>
-</header>
-
-<section>
-  <h2>Professional Summary</h2>
-  <p class="summary">Full-stack developer and content strategist with 4+ years of experience building high-performance web applications. Specialized in React, Node.js, TypeScript, and PostgreSQL. Proven track record of delivering scalable, RTL-ready, mobile-first applications for clients across gaming, education, e-commerce, and sustainability sectors. Passionate about clean code, user experience, and measurable business impact.</p>
-</section>
-
-<section>
-  <h2>Experience</h2>
-  <div class="experience-item">
-    <div class="exp-header">
-      <div><div class="exp-title">Full-Stack Developer & Digital Strategist</div><div class="exp-company">Freelance / Bemora</div></div>
-      <div class="exp-date">2021 – Present</div>
-    </div>
-    <div class="exp-desc">Designed and developed 12+ production web applications for international clients. Built RTL-ready, mobile-first interfaces using React and Tailwind CSS. Architected secure REST APIs with Node.js and PostgreSQL.</div>
-    <div class="tags"><span class="tag">React</span><span class="tag">TypeScript</span><span class="tag">Node.js</span><span class="tag">PostgreSQL</span><span class="tag">Tailwind CSS</span><span class="tag">Drizzle ORM</span></div>
-  </div>
-  <div class="experience-item">
-    <div class="exp-header">
-      <div><div class="exp-title">Content Strategist & Video Producer</div><div class="exp-company">YouTube / Bemora Channel</div></div>
-      <div class="exp-date">2022 – Present</div>
-    </div>
-    <div class="exp-desc">Created and managed educational content on web development and technology. Built audience engagement strategies and conversion-focused content pipelines.</div>
-    <div class="tags"><span class="tag">Content Strategy</span><span class="tag">SEO</span><span class="tag">Video Production</span></div>
-  </div>
-</section>
-
-<section>
-  <h2>Key Projects</h2>
-  <div class="experience-item">
-    <div class="exp-header"><div><div class="exp-title">BRAVEZM Gaming Platform</div></div><div class="exp-date">2024</div></div>
-    <div class="exp-desc">Full community gaming platform with tournament management, leaderboards, and RTL support. Built with React, Node.js, and PostgreSQL.</div>
-  </div>
-  <div class="experience-item">
-    <div class="exp-header"><div><div class="exp-title">Ahmed Helly Academy</div></div><div class="exp-date">2023</div></div>
-    <div class="exp-desc">Educational platform that doubled enrollment inquiries after launch. Features course management, student dashboard, and payment integration.</div>
-  </div>
-</section>
-
-<section>
-  <h2>Technical Skills</h2>
-  <div class="skills-grid">
-    <div class="skill-category"><h3>Frontend</h3><p>React, TypeScript, Tailwind CSS, Framer Motion, shadcn/ui, Vite, RTL/i18n</p></div>
-    <div class="skill-category"><h3>Backend</h3><p>Node.js, Express, PostgreSQL, Drizzle ORM, REST APIs, JWT, Sessions</p></div>
-    <div class="skill-category"><h3>Tools & Platforms</h3><p>Git, Docker, Replit, Vercel, GitHub Actions, Figma, Canva</p></div>
-  </div>
-</section>
-
-<section>
-  <h2>Certifications</h2>
-  <div class="certs">
-    <div class="cert"><div class="cert-title">ALX AI Starter Kit</div><div class="cert-issuer">ALX Africa</div><div class="cert-date">2024</div></div>
-    <div class="cert"><div class="cert-title">Full-Stack Web Development</div><div class="cert-issuer">Meta (Facebook)</div><div class="cert-date">2023</div></div>
-    <div class="cert"><div class="cert-title">Content Strategy & Digital Marketing</div><div class="cert-issuer">Google</div><div class="cert-date">2023</div></div>
-    <div class="cert"><div class="cert-title">Advanced JavaScript & TypeScript</div><div class="cert-issuer">Microsoft</div><div class="cert-date">2022</div></div>
-    <div class="cert"><div class="cert-title">Cloud Computing Fundamentals</div><div class="cert-issuer">AWS</div><div class="cert-date">2022</div></div>
-    <div class="cert"><div class="cert-title">Database Design & Management</div><div class="cert-issuer">Oracle</div><div class="cert-date">2021</div></div>
-  </div>
-</section>
-
-<section>
-  <h2>Languages</h2>
-  <div class="tags"><span class="tag">Arabic — Native</span><span class="tag">English — Fluent (C1)</span></div>
-</section>
-</body>
-</html>`;
-    res.setHeader("Content-Type", "text/html; charset=utf-8");
-    res.send(html);
+  app.get("/api/resume", (_req, res) => {
+    res.redirect(308, "/resume");
   });
 
   // ── Bulk Review Actions ───────────────────────────────────────────────────────
@@ -627,11 +503,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       for (const s of all) m[s.key] = s.value;
       res.json({
         id: 1,
-        displayName:  m.display_name   ?? "Mustafa Mohamed",
+        displayName:  m.display_name   ?? "Mostafa Mohamed",
         role:         m.role           ?? "Full-Stack Developer",
-        email:        m.email          ?? "overthegardenwall317@gmail.com",
+        email:        m.email          ?? "contact@iammo.dev",
         githubUrl:    m.github_url     ?? "https://github.com/Bemora",
-        linkedinUrl:  m.linkedin_url   ?? "https://linkedin.com/in/mustafa-bemo",
+        linkedinUrl:  m.linkedin_url   ?? "https://www.linkedin.com/in/mostafa-mohamed-409540336/",
         whatsappUrl:  m.whatsapp_url   ?? "https://wa.me/",
         contactQuote: m.contact_quote  ?? "I build things that didn't exist before I opened my editor.",
         isAvailable:  m.available_for_projects !== "false",
@@ -718,7 +594,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (existing.length === 0) {
         const defaultProjects = [
           { title: "BRAVEZM Gaming Platform", description: "Full community platform for esports with tournament management, leaderboards, and RTL support.", technologies: ["React", "Node.js", "PostgreSQL", "Tailwind"], liveUrl: "https://bravezm.com", githubUrl: null, isVisible: true },
-          { title: "Ahmed Helly Academy", description: "Educational platform that doubled enrollment inquiries after launch. Features course management and student dashboards.", technologies: ["React", "TypeScript", "Supabase", "Tailwind"], liveUrl: "https://ahmedhelly.com", githubUrl: null, isVisible: true },
+          { title: "Ahmed Helly Academy", description: "An education-focused web project.", technologies: ["React", "TypeScript", "Supabase", "Tailwind"], liveUrl: "https://ahmedhelly.com", githubUrl: null, isVisible: true },
           { title: "BestyBoy Gaming", description: "Esports community platform with team profiles, match tracking, and news feed.", technologies: ["React", "Node.js", "MongoDB"], liveUrl: "https://bestyboy.gg", githubUrl: null, isVisible: true },
           { title: "Eco Eats", description: "Sustainable food discovery platform connecting eco-conscious consumers with local vendors.", technologies: ["React", "Django", "PostgreSQL"], liveUrl: null, githubUrl: "https://github.com/Bemora/eco-eats", isVisible: true },
           { title: "BMO Tools", description: "Developer productivity toolkit with calculators, converters, and API testing utilities.", technologies: ["React", "TypeScript", "Vite"], liveUrl: null, githubUrl: "https://github.com/Bemora/bmo-tools", isVisible: true },

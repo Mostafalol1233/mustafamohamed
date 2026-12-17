@@ -17,14 +17,14 @@ const GREEN   = "#34d399";
 
 // ─── CLI data ─────────────────────────────────────────────────────────────────
 const CATS = [
-  { name: "weather",  count: 8,  label: "Weather & Climate"  },
-  { name: "crypto",   count: 24, label: "Crypto & Coin Wizard"},
-  { name: "ai",       count: 18, label: "AI / LLM Providers" },
-  { name: "gaming",   count: 22, label: "Gaming Suite"        },
-  { name: "news",     count: 6,  label: "News & RSS"          },
-  { name: "realtime", count: 8,  label: "WebSocket Streams"   },
-  { name: "space",    count: 5,  label: "Space & Astronomy"   },
-  { name: "tools",    count: 30, label: "Dev Tools & Utils"   },
+  { name: "weather",  label: "Weather & Climate"  },
+  { name: "crypto",   label: "Crypto & Coin Wizard"},
+  { name: "ai",       label: "AI / LLM Providers" },
+  { name: "gaming",   label: "Gaming Suite"        },
+  { name: "news",     label: "News & RSS"          },
+  { name: "realtime", label: "WebSocket Streams"   },
+  { name: "space",    label: "Space & Astronomy"   },
+  { name: "tools",    label: "Dev Tools & Utils"   },
 ];
 
 const METHODS: Record<string, { name: string; desc: string; free: boolean }[]> = {
@@ -87,7 +87,7 @@ function helpLines(): TermLine[] {
     { kind: "segs", segs: [{ text: "> commands", color: BRIGHT, bold: true }] },
     { kind: "blank" },
     row("install",    "— setup guide & quick start"),
-    row("categories", "— browse all 94+ API categories"),
+    row("categories", "— browse the available categories"),
     row("demo",       "— show a code example"),
     row("weather",    "— weather & climate methods"),
     row("crypto",     "— crypto & Coin Wizard"),
@@ -98,7 +98,7 @@ function helpLines(): TermLine[] {
     { kind: "blank" },
     {
       kind: "segs", segs: [
-        { text: "  94+ categories · 320+ methods · zero-key free tier · MCP server", color: MUTED },
+        { text: "  open-source developer tool · interactive examples", color: MUTED },
       ],
     },
   ];
@@ -164,14 +164,13 @@ function installLines(): TermLine[] {
 
 function categoriesLines(): TermLine[] {
   return [
-    { kind: "segs", segs: [{ text: "> 94 categories", color: BRIGHT, bold: true }] },
+    { kind: "segs", segs: [{ text: "> categories", color: BRIGHT, bold: true }] },
     { kind: "blank" },
     ...CATS.map((c): TermLine => ({
       kind: "segs",
       segs: [
         { text: "  ✓ ", color: GREEN },
         { text: c.name.padEnd(12), color: ACCENT, clickCmd: c.name, bold: true },
-        { text: `${String(c.count).padStart(2)} methods`, color: DIM },
         { text: "  ·  ", color: MUTED },
         { text: c.label, color: MUTED },
       ],
@@ -179,7 +178,7 @@ function categoriesLines(): TermLine[] {
     { kind: "blank" },
     {
       kind: "segs", segs: [
-        { text: "  …and 86 more. Click any name to inspect.", color: DIM },
+        { text: "  Click any category to inspect examples.", color: DIM },
       ],
     },
   ];
@@ -248,7 +247,7 @@ function demoLines(): TermLine[] {
     { kind: "blank" },
     {
       kind: "segs", segs: [
-        { text: "  ✓ zero API keys for free-tier endpoints", color: GREEN },
+        { text: "  ✓ example calls shown for exploration", color: GREEN },
       ],
     },
   ];
@@ -418,7 +417,7 @@ export default function SkillsSection() {
           <span className="section-eyebrow">Open Source</span>
           <h2 className="section-title">My Package — Bemora</h2>
           <p className="section-subtitle">
-            An open-source API library I built — 94+ categories, 320+ methods, zero-key free tier, MCP server for AI agents.
+            An open-source developer tool I built, with interactive examples for exploring API integrations.
           </p>
         </div>
 
@@ -494,7 +493,7 @@ export default function SkillsSection() {
               {/* Tagline */}
               <div style={{ textAlign: "center" }}>
                 <div style={{ fontSize: 13, color: BRIGHT, marginBottom: 6, letterSpacing: "0.02em" }}>
-                  94+ API categories · 320+ methods · zero-key free tier
+                  Explore the available API categories and examples
                 </div>
                 <div style={{ fontSize: 11, color: DIM }}>
                   npm install bemora

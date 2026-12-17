@@ -286,8 +286,8 @@ export class DatabaseStorage implements IStorage {
   async upsertSiteSetting(key: string, value: string): Promise<SiteSetting> {
     const [r] = await db
       .insert(siteSettings)
-      .values({ key, value })
-      .onConflictDoUpdate({ target: siteSettings.key, set: { value, updatedAt: new Date() } })
+      .values({ key, value } as any)
+      .onConflictDoUpdate({ target: siteSettings.key, set: { value, updatedAt: new Date() } as any })
       .returning();
     return r;
   }

@@ -28,8 +28,8 @@ export const translations = {
     },
     reviews: {
       eyebrow: "Platforms & Tools I Use",
-      title: "What clients say",
-      subtitle: "Trusted by teams across different industries.",
+      title: "Tools and platforms",
+      subtitle: "A selection of technologies and platforms used across this portfolio.",
     },
     contact: {
       title: "Let's Work Together",
@@ -66,7 +66,7 @@ export const translations = {
       min_read: "min read",
     },
     footer: {
-      rights: "© 2025 Mustafa Mohamed. All rights reserved.",
+      rights: "© 2025 Mostafa Mohamed. All rights reserved.",
     },
     sections: {
       skills: "Skills", portfolio: "Portfolio", reviews: "Reviews",
@@ -105,8 +105,8 @@ export const translations = {
     },
     reviews: {
       eyebrow: "المنصات والأدوات اللي بستخدمها",
-      title: "العملاء بيقولوا إيه",
-      subtitle: "بثقوا فيا فرق من صناعات مختلفة.",
+      title: "الأدوات والمنصات",
+      subtitle: "مجموعة من التقنيات والمنصات المستخدمة في أعمال الموقع.",
     },
     contact: {
       title: "نشتغل مع بعض",
@@ -156,4 +156,4 @@ export const translations = {
   },
 } as const;
 
-export type TranslationKeys = typeof translations.en;
+export type TranslationKeys = (typeof translations)[Lang];

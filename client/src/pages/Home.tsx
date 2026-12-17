@@ -121,7 +121,7 @@ export default function Home() {
               <div className="w-7 h-7 bg-foreground rounded-md flex items-center justify-center flex-shrink-0">
                 <span className="text-background font-bold text-sm">M</span>
               </div>
-              <span className="font-semibold text-sm text-foreground hidden sm:inline">Mustafa Mohamed</span>
+              <span className="font-semibold text-sm text-foreground hidden sm:inline">Mostafa Mohamed</span>
             </div>
             <nav className="flex items-center justify-center gap-4 flex-wrap">
               {["home", "skills", "portfolio", "blog", "reviews", "contact"].map(id => (
@@ -135,7 +135,7 @@ export default function Home() {
               {[
                 { href: "https://x.com/Bemora_BEMO", icon: "ti-brand-x", label: "Twitter" },
                 { href: "https://youtube.com/@Bemora-site", icon: "ti-brand-youtube", label: "YouTube" },
-                { href: "mailto:contact@crossfire.wiki", icon: "ti-mail", label: "Email" },
+                { href: "mailto:contact@iammo.dev", icon: "ti-mail", label: "Email" },
               ].map(({ href, icon, label }) => (
                 <a key={label} href={href} target={href.startsWith("mailto") ? undefined : "_blank"} rel="noopener noreferrer" aria-label={label} data-testid={`footer-social-${label.toLowerCase()}`}
                   style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 36, height: 36, borderRadius: "50%", border: "0.5px solid hsl(var(--border))", color: "hsl(var(--muted-foreground))", textDecoration: "none", transition: "all 200ms", flexShrink: 0 }}
@@ -148,7 +148,7 @@ export default function Home() {
           </div>
           <div className="border-t border-border" />
           <div className="py-5 text-center">
-            <p className="text-xs text-muted-foreground">© 2025 Mustafa Mohamed. All rights reserved.</p>
+            <p className="text-xs text-muted-foreground">© 2025 Mostafa Mohamed. All rights reserved.</p>
           </div>
         </div>
       </footer>

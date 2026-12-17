@@ -23,8 +23,8 @@ function getInitialLang(): Lang {
   return "en";
 }
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(getInitialLang);
+export function LanguageProvider({ children, initialLang }: { children: ReactNode; initialLang?: Lang }) {
+  const [lang, setLangState] = useState<Lang>(initialLang ?? getInitialLang);
 
   const setLang = (l: Lang) => {
     setLangState(l);

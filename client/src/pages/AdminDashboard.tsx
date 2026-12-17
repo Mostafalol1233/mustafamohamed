@@ -976,7 +976,7 @@ function ProfileTab() {
       <div className="bg-white border border-gray-200 rounded-xl p-5 space-y-4">
         <h3 className="font-medium text-gray-900 text-sm">Identity</h3>
         <div className="grid grid-cols-2 gap-4">
-          <Field label="Display Name" field="displayName" placeholder="Mustafa Mohamed" />
+          <Field label="Display Name" field="displayName" placeholder="Mostafa Mohamed" />
           <Field label="Role / Title" field="role" placeholder="Full-Stack Developer" />
         </div>
         <div className="grid grid-cols-2 gap-4">
@@ -1152,7 +1152,7 @@ function LoginPage() {
             <span className="text-white font-bold text-lg">M</span>
           </div>
           <h1 className="text-2xl font-bold text-gray-900">Admin Dashboard</h1>
-          <p className="text-sm text-gray-500 mt-1">Mustafa Mohamed's portfolio</p>
+          <p className="text-sm text-gray-500 mt-1">Mostafa Mohamed's portfolio</p>
         </div>
 
         <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm space-y-4">
@@ -1231,7 +1231,7 @@ export default function AdminDashboard() {
           </div>
           <div className="min-w-0">
             <div className="font-semibold text-sm text-gray-900 truncate">Admin Panel</div>
-            <div className="text-xs text-gray-400">Mustafa Mohamed</div>
+            <div className="text-xs text-gray-400">Mostafa Mohamed</div>
           </div>
         </div>
 

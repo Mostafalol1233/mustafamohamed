@@ -5,93 +5,6 @@ import { useLocation } from "wouter";
 import { useLang } from "@/contexts/LanguageContext";
 import type { BlogPost } from "@shared/schema";
 
-const FALLBACK_POSTS: BlogPost[] = [
-  {
-    id: 1,
-    title: "Building RTL-Ready React Apps with Tailwind CSS",
-    slug: "rtl-react-tailwind",
-    excerpt: "A deep dive into supporting Arabic and Hebrew layouts without rewriting your entire stylesheet. Covers logical properties, dir attribute, and Tailwind CSS utilities.",
-    content: "",
-    coverImage: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800&h=450&fit=crop&auto=format",
-    tags: ["React", "Tailwind", "RTL", "i18n"],
-    author: "Mustafa Mohamed",
-    isPublished: true,
-    readTime: 8,
-    publishedAt: new Date("2025-06-01"),
-    createdAt: new Date("2025-06-01"),
-  },
-  {
-    id: 2,
-    title: "From Supabase to PostgreSQL: A Migration Guide",
-    slug: "supabase-to-postgresql",
-    excerpt: "How to move from client-side Supabase calls to a secure Express + Drizzle ORM architecture — without losing any data or breaking your app.",
-    content: "",
-    coverImage: "https://images.unsplash.com/photo-1544383835-bda2bc66a55d?w=800&h=450&fit=crop&auto=format",
-    tags: ["PostgreSQL", "Drizzle", "Node.js", "Architecture"],
-    author: "Mustafa Mohamed",
-    isPublished: true,
-    readTime: 12,
-    publishedAt: new Date("2025-05-01"),
-    createdAt: new Date("2025-05-01"),
-  },
-  {
-    id: 3,
-    title: "Content Strategy for Developer Portfolios",
-    slug: "content-strategy-developer-portfolios",
-    excerpt: "Why most developer portfolios fail to convert visitors into clients, and how to write copy that actually gets responses. Real examples from real projects.",
-    content: "",
-    coverImage: "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=800&h=450&fit=crop&auto=format",
-    tags: ["Content", "Marketing", "Portfolio", "Copywriting"],
-    author: "Mustafa Mohamed",
-    isPublished: true,
-    readTime: 6,
-    publishedAt: new Date("2025-04-01"),
-    createdAt: new Date("2025-04-01"),
-  },
-  {
-    id: 4,
-    title: "Zero to Deployed: Full-Stack App in 48 Hours",
-    slug: "zero-to-deployed-48-hours",
-    excerpt: "A case study of building and deploying a gaming community platform from scratch in a weekend. Tech decisions, tradeoffs, and what I'd do differently.",
-    content: "",
-    coverImage: "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=800&h=450&fit=crop&auto=format",
-    tags: ["Case Study", "Full-Stack", "Gaming", "Deployment"],
-    author: "Mustafa Mohamed",
-    isPublished: true,
-    readTime: 15,
-    publishedAt: new Date("2025-03-01"),
-    createdAt: new Date("2025-03-01"),
-  },
-  {
-    id: 5,
-    title: "Prompt Engineering Patterns for Developers",
-    slug: "prompt-engineering-patterns",
-    excerpt: "Beyond basic prompts — how to use chain-of-thought, few-shot examples, and function calling to build reliable AI features into production apps.",
-    content: "",
-    coverImage: "https://images.unsplash.com/photo-1677442135703-1787eea5ce01?w=800&h=450&fit=crop&auto=format",
-    tags: ["AI", "OpenAI", "Prompt Engineering", "LLM"],
-    author: "Mustafa Mohamed",
-    isPublished: true,
-    readTime: 9,
-    publishedAt: new Date("2025-02-01"),
-    createdAt: new Date("2025-02-01"),
-  },
-  {
-    id: 6,
-    title: "Responsive Design Mastery: CSS Grid & Flexbox",
-    slug: "responsive-design-grid-flexbox",
-    excerpt: "A practical guide to building pixel-perfect responsive layouts using CSS Grid and Flexbox together — with real patterns you can use immediately.",
-    content: "",
-    coverImage: "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?w=800&h=450&fit=crop&auto=format",
-    tags: ["CSS", "Responsive", "Grid", "Flexbox"],
-    author: "Mustafa Mohamed",
-    isPublished: true,
-    readTime: 10,
-    publishedAt: new Date("2025-01-01"),
-    createdAt: new Date("2025-01-01"),
-  },
-];
-
 function useReveal() {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -174,7 +87,7 @@ function PostCard({ post, delay }: { post: BlogPost & { titleAr?: string | null;
 }
 
 export default function BlogSection() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [showAll, setShowAll] = useState(false);
 
   const { data: apiPosts } = useQuery<BlogPost[]>({
@@ -182,7 +95,7 @@ export default function BlogSection() {
     queryFn: () => import("@/lib/supabase").then(m => m.fetchBlogPosts(false)),
   });
 
-  const posts = (apiPosts && apiPosts.length > 0 ? apiPosts : FALLBACK_POSTS).filter(p => p.isPublished);
+  const posts = (apiPosts ?? []).filter(p => p.isPublished && p.content?.trim());
   const visible = showAll ? posts : posts.slice(0, 3);
   const hasMore = posts.length > 3;
 
@@ -197,6 +110,7 @@ export default function BlogSection() {
           </p>
         </div>
 
+        {posts.length === 0 && <p className="text-muted-foreground">{lang === "ar" ? "ستظهر المقالات هنا عند نشرها." : "Articles will appear here when published."}</p>}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
           {visible.map((post, i) => (
             <PostCard key={post.id} post={post} delay={i * 80} />

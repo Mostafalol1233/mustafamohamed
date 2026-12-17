@@ -100,14 +100,14 @@ export default function ReviewsSection() {
       style={{ padding: "40px 0 36px" }}
     >
       <div className="container-max mb-6">
-        <span className="section-eyebrow">Tools I use</span>
+        <span className="section-eyebrow">Developer tools</span>
         <h2
           className="text-xl font-bold text-foreground mt-2 mb-1"
         >
-          Technologies &amp; platforms I build with daily
+          Tools and platforms represented in my work
         </h2>
         <p className="text-sm text-muted-foreground">
-          These are not employers or clients — this is my active tech stack.
+          A selection of technologies and platforms used across this portfolio.
         </p>
       </div>
 

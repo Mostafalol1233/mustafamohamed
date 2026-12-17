@@ -48,7 +48,7 @@ export default function Landing() {
               <div className="w-7 h-7 bg-foreground rounded-md flex items-center justify-center flex-shrink-0">
                 <span className="text-white font-bold text-sm">M</span>
               </div>
-              <span className="font-semibold text-sm text-foreground hidden sm:inline">Mustafa Mohamed</span>
+              <span className="font-semibold text-sm text-foreground hidden sm:inline">Mostafa Mohamed</span>
             </div>
 
             {/* Center: nav links */}
@@ -92,7 +92,7 @@ export default function Landing() {
                 <i className="ti ti-brand-youtube" style={{ fontSize:17 }} />
               </a>
               <a
-                href="mailto:contact@crossfire.wiki"
+                href="mailto:contact@iammo.dev"
                 aria-label="Email"
                 data-testid="footer-social-email"
                 style={{ display:"flex", alignItems:"center", justifyContent:"center", width:36, height:36, borderRadius:"50%", border:"0.5px solid #e5e5e5", color:"#888", textDecoration:"none", transition:"color 200ms, border-color 200ms", flexShrink:0 }}
@@ -110,7 +110,7 @@ export default function Landing() {
           {/* Row 2: centered copyright */}
           <div className="py-5 text-center">
             <p className="text-xs text-muted-foreground">
-              © 2025 Mustafa Mohamed. All rights reserved.
+              © 2025 Mostafa Mohamed. All rights reserved.
             </p>
           </div>
         </div>
