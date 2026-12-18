@@ -145,6 +145,10 @@ function ProjectInfo({ project, visible }: { project: Project; visible: boolean 
   const { t } = useLang();
   const cat = inferCategory(project);
   const catStyle = CATEGORY_COLORS[cat] ?? CATEGORY_COLORS["Web App"];
+  // Keep the project visible, but do not send visitors to the unavailable deployment.
+  // A replacement URL entered in the admin dashboard will still be shown.
+  const liveUrl = project.liveUrl?.replace(/\/$/, "") === "https://diaa-elden-shop.vercel.app"
+    ? null : project.liveUrl;
   return (
     <div style={{ opacity: visible ? 1 : 0, transform: visible ? "translateY(0)" : "translateY(6px)", transition: "opacity 0.35s ease 0.08s, transform 0.35s ease 0.08s", textAlign: "left" }}>
       <h3 style={{ fontSize: "1.35rem", fontWeight: 700, color: "hsl(var(--foreground))", margin: "0 0 8px 0", letterSpacing: "-0.02em" }}>{project.title}</h3>
@@ -158,8 +162,8 @@ function ProjectInfo({ project, visible }: { project: Project; visible: boolean 
         </div>
       )}
       <div style={{ display: "flex", gap: 10, justifyContent: "flex-start" }}>
-        {project.liveUrl && (
-          <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" data-testid={`link-live-${project.id}`}
+        {liveUrl && (
+          <a href={liveUrl} target="_blank" rel="noopener noreferrer" data-testid={`link-live-${project.id}`}
             style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "7px 18px", borderRadius: 8, fontSize: 13, fontWeight: 600, background: "#0f172a", color: "#fff", textDecoration: "none", transition: "background 0.15s" }}
             onMouseEnter={e => (e.currentTarget.style.background = "#1e293b")}
             onMouseLeave={e => (e.currentTarget.style.background = "#0f172a")}>

@@ -148,7 +148,7 @@ export default function Home() {
           </div>
           <div className="border-t border-border" />
           <div className="py-5 text-center">
-            <p className="text-xs text-muted-foreground">© 2025 Mostafa Mohamed. All rights reserved.</p>
+            <p className="text-xs text-muted-foreground">© {new Date().getFullYear()} Mostafa Mohamed. All rights reserved.</p>
           </div>
         </div>
       </footer>

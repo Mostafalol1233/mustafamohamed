@@ -110,7 +110,7 @@ export default function Landing() {
           {/* Row 2: centered copyright */}
           <div className="py-5 text-center">
             <p className="text-xs text-muted-foreground">
-              © 2025 Mostafa Mohamed. All rights reserved.
+              © {new Date().getFullYear()} Mostafa Mohamed. All rights reserved.
             </p>
           </div>
         </div>

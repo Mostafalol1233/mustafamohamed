@@ -41,7 +41,7 @@ export default function ContactSection() {
   const [step, setStep]         = useState<Step>("boot");
   const [busy, setBusy]         = useState(false);
   const [progress, setProgress] = useState(0);
-  const userData = useRef({ name: "", method: "email", contact: "" });
+  const userData = useRef({ name: "", method: "email", contact: "", message: "" });
   const lineId   = useRef(0);
   const termRef  = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -116,7 +116,7 @@ export default function ContactSection() {
 
   const doRestart = () => {
     setLines([]); setProgress(0);
-    userData.current = { name: "", method: "email", contact: "" };
+    userData.current = { name: "", method: "email", contact: "", message: "" };
     const c = tRef.current.contact;
     seq([
       { text: c.boot1, delay: 300 },
@@ -147,7 +147,7 @@ export default function ContactSection() {
           name: d.name,
           email: d.method === "email" ? d.contact : `phone:${d.contact}`,
           subject: d.method === "phone" ? "Phone Contact" : "Portfolio Contact",
-          message: "(retry)",
+          message: d.message,
         });
       } else {
         seq([{ text: c.goodbye }], "bye");
@@ -183,6 +183,7 @@ export default function ContactSection() {
       userData.current.contact = v;
       seq([{ text: c.ask_project }], "project");
     } else if (step === "project") {
+      userData.current.message = v;
       setStep("sending"); setBusy(true);
       await addLine(c.sending, "out");
       await progressBar();
@@ -191,7 +192,7 @@ export default function ContactSection() {
         name: d.name,
         email: d.method === "email" ? d.contact : `phone:${d.contact}`,
         subject: d.method === "phone" ? "Phone Contact" : "Portfolio Contact",
-        message: v,
+        message: d.message,
       });
     }
   };
