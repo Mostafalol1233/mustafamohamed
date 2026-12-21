@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { sendContactMessage } from "@/lib/supabase";
+import { fetchProfileSettings, sendContactMessage } from "@/lib/supabase";
 import { Mail } from "lucide-react";
 import { SiGithub, SiLinkedin, SiWhatsapp } from "react-icons/si";
 import fallbackProfileImage from "@assets/image_1756332525184.png";
@@ -11,10 +11,10 @@ interface TLine { id: number; text: string; type: LineType; display: string; isP
 type Step = "boot" | "name" | "method" | "contact" | "project" | "sending" | "done" | "fail" | "bye";
 
 const SOCIALS = [
-  { Icon: Mail,        label: "Email",    href: "mailto:contact@iammo.dev", tip: "contact@iammo.dev" },
-  { Icon: SiGithub,   label: "GitHub",   href: "https://github.com/Bemora",     tip: "github.com/Bemora" },
-  { Icon: SiLinkedin, label: "LinkedIn", href: "https://www.linkedin.com/in/mostafa-mohamed-409540336/", tip: "linkedin.com/in/mostafa-mohamed-409540336" },
-  { Icon: SiWhatsapp, label: "WhatsApp", href: "https://wa.me/201500302461",     tip: "+201500302461" },
+  { Icon: Mail, label: "Email", key: "email", fallback: "contact@iammo.dev" },
+  { Icon: SiGithub, label: "GitHub", key: "githubUrl", fallback: "https://github.com/Bemora" },
+  { Icon: SiLinkedin, label: "LinkedIn", key: "linkedinUrl", fallback: "https://www.linkedin.com/in/mostafa-mohamed-409540336/" },
+  { Icon: SiWhatsapp, label: "WhatsApp", key: "whatsappUrl", fallback: "https://wa.me/201500302461" },
 ];
 
 const lineColor = (type: LineType) => {
@@ -25,7 +25,7 @@ const lineColor = (type: LineType) => {
 };
 
 export default function ContactSection() {
-  const { t } = useLang();
+  const { lang, t } = useLang();
   const tRef = useRef(t);
   useEffect(() => { tRef.current = t; }, [t]);
 
@@ -34,7 +34,17 @@ export default function ContactSection() {
     queryFn: () => import("@/lib/supabase").then(m => m.fetchSiteSettings()),
     staleTime: 60_000,
   });
-  const profileImageUrl = siteSettings.find(s => s.key === "profile_image_url")?.value || fallbackProfileImage;
+  const { data: profile } = useQuery({
+    queryKey: ["sb-public-profile"],
+    queryFn: fetchProfileSettings,
+    staleTime: 60_000,
+  });
+  const profileImageUrl = profile?.avatarUrl || siteSettings.find(s => s.key === "profile_image_url")?.value || fallbackProfileImage;
+  const socials = SOCIALS.map(({ key, fallback, ...social }) => {
+    const value = profile?.[key];
+    const contact = value || fallback;
+    return { ...social, href: key === "email" ? `mailto:${contact}` : contact, tip: contact.replace(/^https?:\/\//, "") };
+  });
 
   const [lines, setLines]       = useState<TLine[]>([]);
   const [val, setVal]           = useState("");
@@ -385,7 +395,7 @@ export default function ContactSection() {
               <div className="relative">
                 <img
                   src={profileImageUrl}
-                  alt="Mostafa Mohamed"
+                  alt={profile?.displayName || "Mostafa Mohamed"}
                   className="w-20 h-20 rounded-full object-cover pointer-events-none"
                   style={{
                     objectPosition: "center 20%",
@@ -401,21 +411,21 @@ export default function ContactSection() {
                 />
               </div>
               <div>
-                <p className="font-semibold" style={{ color: "#e6edf3" }}>Mostafa Mohamed</p>
+                <p className="font-semibold" style={{ color: "#e6edf3" }}>{profile?.displayName || "Mostafa Mohamed"}</p>
                 <p className="text-xs mt-0.5" style={{ color: "#58a6ff", fontFamily: "inherit" }}>
-                  Full-Stack Developer
+                  {profile?.role || "Full-Stack Developer"}
                 </p>
               </div>
               <div className="flex items-center gap-2 text-xs" style={{ color: "#8b949e" }}>
                 <span
                   className="w-2 h-2 rounded-full animate-pulse-dot"
-                  style={{ background: "#3fb950" }}
+                  style={{ background: profile?.isAvailable === false ? "#8b949e" : "#3fb950" }}
                 />
-                <span>{t.contact.online}</span>
+                <span>{profile?.isAvailable === false ? "Not available for new projects" : t.contact.online}</span>
               </div>
               <div className="w-full" style={{ borderTop: "1px solid #21262d" }} />
               <div className="flex gap-3 justify-center">
-                {SOCIALS.map(({ Icon, label, href, tip }) => (
+                {socials.map(({ Icon, label, href, tip }) => (
                   <div key={label} className="relative group">
                     <a
                       href={href}
@@ -453,7 +463,7 @@ export default function ContactSection() {
               </div>
               <div className="w-full" style={{ borderTop: "1px solid #21262d" }} />
               <p className="text-xs leading-relaxed italic" style={{ color: "#484f58", fontFamily: "inherit" }}>
-                "{t.contact.quote}"
+                "{lang === "en" ? profile?.contactQuote || t.contact.quote : t.contact.quote}"
               </p>
               <div className="w-full" style={{ borderTop: "1px solid #21262d" }} />
               <div className="text-center">

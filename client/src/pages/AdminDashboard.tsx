@@ -2,10 +2,6 @@ import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
-  ResponsiveContainer, PieChart, Pie, Cell,
-} from "recharts";
-import {
   LayoutDashboard, FolderOpen, Star, MessageSquare, Award, Bell, BarChart2,
   Settings, LogOut, Plus, Trash2, Eye, EyeOff,
   RefreshCw, Key, Check, AlertCircle, Loader2, FileText, ExternalLink,
@@ -23,6 +19,7 @@ import {
   createNotification, deleteNotification, toggleNotification,
   markMessageRead, deleteContactMessage,
   uploadProjectImage,
+  isSupabaseConfigured,
   type ProfileSettings,
 } from "@/lib/supabase";
 
@@ -81,6 +78,15 @@ function StatCard({ label, value, icon: Icon, color }: { label: string; value: n
   );
 }
 
+function QueryError({ error }: { error: unknown }) {
+  if (!error) return null;
+  return (
+    <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+      Could not load this data: {error instanceof Error ? error.message : "Please try again."}
+    </div>
+  );
+}
+
 // ─── Auth Hook ────────────────────────────────────────────────────────────────
 
 function useAdminAuth() {
@@ -119,41 +125,36 @@ type Tab = typeof TABS[number]["id"];
 // ─── Overview Tab ─────────────────────────────────────────────────────────────
 
 function OverviewTab() {
-  const { data: projects = [] } = useQuery({
+  const { data: projects = [], error: projectsError } = useQuery({
     queryKey: ["sb-projects-all"],
     queryFn: () => fetchProjects(true),
   });
-  const { data: messages = [] } = useQuery({
+  const { data: messages = [], error: messagesError } = useQuery({
     queryKey: ["sb-messages"],
     queryFn: fetchMessages,
   });
+  const { data: posts = [], error: postsError } = useQuery({
+    queryKey: ["sb-blog-all"],
+    queryFn: () => fetchBlogPosts(true),
+  });
 
   const unread = messages.filter((m: any) => !m.isRead).length;
-  const weekData = [
-    { day: "Mon", visits: 12 }, { day: "Tue", visits: 19 }, { day: "Wed", visits: 8 },
-    { day: "Thu", visits: 24 }, { day: "Fri", visits: 31 }, { day: "Sat", visits: 14 }, { day: "Sun", visits: 9 },
-  ];
 
   return (
     <div className="space-y-6">
+      <QueryError error={projectsError || messagesError || postsError} />
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
-        <StatCard label="Total Projects"  value={projects.length} icon={FolderOpen}    color="bg-blue-500" />
-        <StatCard label="Unread Messages" value={unread}          icon={MessageSquare} color="bg-green-500" />
-        <StatCard label="Active Since"    value="2021"            icon={BarChart2}      color="bg-indigo-500" />
+        <StatCard label="Total Projects"  value={projectsError ? "—" : projects.length} icon={FolderOpen}    color="bg-blue-500" />
+        <StatCard label="Unread Messages" value={messagesError ? "—" : unread}          icon={MessageSquare} color="bg-green-500" />
+        <StatCard label="Articles" value={postsError ? "—" : posts.length} icon={FileText} color="bg-indigo-500" />
       </div>
 
       <div className="grid lg:grid-cols-2 gap-6">
-        <div className="bg-white border border-gray-200 rounded-xl p-5">
-          <h3 className="font-semibold text-gray-900 mb-4 text-sm">Weekly Visits (sample)</h3>
-          <ResponsiveContainer width="100%" height={180}>
-            <BarChart data={weekData} barSize={24}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-              <XAxis dataKey="day" tick={{ fontSize: 11 }} />
-              <YAxis tick={{ fontSize: 11 }} />
-              <Tooltip />
-              <Bar dataKey="visits" fill="#4f46e5" radius={[4, 4, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+        <div className="bg-blue-50 border border-blue-100 rounded-xl p-5">
+          <h3 className="font-semibold text-blue-900 mb-2 text-sm">Analytics reporting</h3>
+          <p className="text-sm text-blue-800">
+            No analytics reporting provider is connected. Configure Google Analytics Data API credentials and a GA4 property to view real traffic reports.
+          </p>
         </div>
 
         <div className="bg-white border border-gray-200 rounded-xl p-5">
@@ -174,7 +175,7 @@ function OverviewTab() {
                 <span className="text-xs text-gray-400 flex-shrink-0">{fmtDate(m.createdAt)}</span>
               </div>
             ))}
-            {messages.length === 0 && <p className="text-sm text-gray-400 text-center py-4">No messages yet</p>}
+            {!messagesError && messages.length === 0 && <p className="text-sm text-gray-400 text-center py-4">No messages yet</p>}
           </div>
         </div>
       </div>
@@ -187,7 +188,7 @@ function OverviewTab() {
 function ProjectsTab() {
   const qc = useQueryClient();
   const { toast } = useToast();
-  const { data: projects = [], isLoading } = useQuery({
+  const { data: projects = [], isLoading, error } = useQuery({
     queryKey: ["sb-projects-all"],
     queryFn: () => fetchProjects(true),
   });
@@ -200,7 +201,10 @@ function ProjectsTab() {
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const invalidate = () => qc.invalidateQueries({ queryKey: ["sb-projects-all"] });
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: ["sb-projects-all"] });
+    qc.invalidateQueries({ queryKey: ["sb-projects"] });
+  };
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -223,7 +227,7 @@ function ProjectsTab() {
       title: form.title, description: form.description,
       technologies: form.technologies.split(",").map((t: string) => t.trim()).filter(Boolean),
       liveUrl: form.liveUrl || undefined, githubUrl: form.githubUrl || undefined,
-      imageUrl: form.imageUrl || undefined,
+      imageUrl: form.imageUrl || undefined, isVisible: form.isVisible,
     }),
     onSuccess: () => { invalidate(); setShowForm(false); resetForm(); toast({ title: "Project created" }); },
     onError: (e: any) => toast({ title: "Failed to create project", description: e.message, variant: "destructive" }),
@@ -233,8 +237,8 @@ function ProjectsTab() {
     mutationFn: (id: number) => updateProject(id, {
       title: form.title, description: form.description,
       technologies: form.technologies.split(",").map((t: string) => t.trim()).filter(Boolean),
-      liveUrl: form.liveUrl || undefined, githubUrl: form.githubUrl || undefined,
-      imageUrl: form.imageUrl || undefined, isVisible: form.isVisible,
+      liveUrl: form.liveUrl, githubUrl: form.githubUrl,
+      imageUrl: form.imageUrl, isVisible: form.isVisible,
     }),
     onSuccess: () => { invalidate(); setEditId(null); setShowForm(false); toast({ title: "Project updated" }); },
     onError: (e: any) => toast({ title: "Failed to update", description: e.message, variant: "destructive" }),
@@ -244,6 +248,7 @@ function ProjectsTab() {
     mutationFn: ({ id, isVisible }: { id: number; isVisible: boolean }) =>
       updateProject(id, { isVisible }),
     onSuccess: invalidate,
+    onError: (e: any) => toast({ title: "Failed to update project visibility", description: e.message, variant: "destructive" }),
   });
 
   const deleteMut = useMutation({
@@ -275,6 +280,7 @@ function ProjectsTab() {
         <Btn onClick={() => { resetForm(); setShowForm(v => !v); }}><Plus size={14} /> New Project</Btn>
       </div>
 
+      <QueryError error={error} />
       {showForm && (
         <div className="bg-white border border-gray-200 rounded-xl p-5 space-y-4">
           <h3 className="font-medium text-gray-900 text-sm">{editId ? "Edit Project" : "New Project"}</h3>
@@ -414,7 +420,7 @@ function ProjectsTab() {
             ))}
           </tbody>
         </table>
-        {!isLoading && projects.length === 0 && (
+        {!isLoading && !error && projects.length === 0 && (
           <div className="text-center py-12 text-gray-400 text-sm">No projects yet. Click "New Project" to add one.</div>
         )}
       </div>
@@ -427,7 +433,7 @@ function ProjectsTab() {
 function ArticlesTab() {
   const qc = useQueryClient();
   const { toast } = useToast();
-  const { data: posts = [], isLoading } = useQuery({
+  const { data: posts = [], isLoading, error } = useQuery({
     queryKey: ["sb-blog-all"],
     queryFn: () => fetchBlogPosts(true),
   });
@@ -439,7 +445,10 @@ function ArticlesTab() {
     titleAr: "", excerptAr: "", contentAr: "",
   });
 
-  const invalidate = () => qc.invalidateQueries({ queryKey: ["sb-blog-all"] });
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: ["sb-blog-all"] });
+    qc.invalidateQueries({ queryKey: ["sb-blog"] });
+  };
   const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
   const createMut = useMutation({
@@ -474,6 +483,7 @@ function ArticlesTab() {
     mutationFn: ({ id, isPublished }: { id: number; isPublished: boolean }) =>
       updateBlogPost(id, { isPublished }),
     onSuccess: invalidate,
+    onError: (e: any) => toast({ title: "Failed to update publication status", description: e.message, variant: "destructive" }),
   });
 
   const resetForm = () => {
@@ -507,6 +517,7 @@ function ArticlesTab() {
         <Btn onClick={() => { resetForm(); setShowForm(v => !v); }}><Plus size={14} /> New Article</Btn>
       </div>
 
+      <QueryError error={error} />
       {showForm && (
         <div className="bg-white border border-gray-200 rounded-xl p-5 space-y-4">
           <h3 className="font-medium text-gray-900 text-sm">{editId ? "Edit Article" : "New Article"}</h3>
@@ -625,7 +636,7 @@ function ArticlesTab() {
             ))}
           </tbody>
         </table>
-        {!isLoading && posts.length === 0 && (
+        {!isLoading && !error && posts.length === 0 && (
           <div className="text-center py-12 text-gray-400 text-sm">No articles yet. Click "New Article" to write one.</div>
         )}
       </div>
@@ -638,7 +649,7 @@ function ArticlesTab() {
 function MessagesTab() {
   const qc = useQueryClient();
   const { toast } = useToast();
-  const { data: messages = [], isLoading } = useQuery({
+  const { data: messages = [], isLoading, error } = useQuery({
     queryKey: ["sb-messages"],
     queryFn: fetchMessages,
   });
@@ -649,11 +660,13 @@ function MessagesTab() {
   const readMut = useMutation({
     mutationFn: (id: number) => markMessageRead(id),
     onSuccess: invalidate,
+    onError: (e: any) => toast({ title: "Failed to mark message as read", description: e.message, variant: "destructive" }),
   });
 
   const deleteMut = useMutation({
     mutationFn: (id: number) => deleteContactMessage(id),
     onSuccess: () => { invalidate(); setSelected(null); toast({ title: "Message deleted" }); },
+    onError: (e: any) => toast({ title: "Failed to delete message", description: e.message, variant: "destructive" }),
   });
 
   const msg = messages.find((m: any) => m.id === selected);
@@ -661,6 +674,7 @@ function MessagesTab() {
   return (
     <div className="space-y-4">
       <h2 className="font-semibold text-gray-900">Contact Messages ({messages.length})</h2>
+      <QueryError error={error} />
       <div className="grid lg:grid-cols-5 gap-4">
         <div className="lg:col-span-2 space-y-2">
           {isLoading ? <div className="text-center py-8 text-gray-400 text-sm">Loading...</div>
@@ -676,7 +690,7 @@ function MessagesTab() {
               <span className={cn("text-xs mt-1 block", selected === m.id ? "text-gray-400" : "text-gray-300")}>{fmtDate(m.createdAt)}</span>
             </button>
           ))}
-          {!isLoading && messages.length === 0 && <div className="text-center py-8 text-gray-400 text-sm">No messages yet.</div>}
+          {!isLoading && !error && messages.length === 0 && <div className="text-center py-8 text-gray-400 text-sm">No messages yet.</div>}
         </div>
 
         <div className="lg:col-span-3">
@@ -720,14 +734,17 @@ function MessagesTab() {
 function NotificationsTab() {
   const qc = useQueryClient();
   const { toast } = useToast();
-  const { data: notifs = [], isLoading } = useQuery({
+  const { data: notifs = [], isLoading, error } = useQuery({
     queryKey: ["sb-notifications-all"],
     queryFn: () => fetchNotifications(true),
   });
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ title: "", message: "", type: "info" as "info" | "success" | "warning" | "error" });
 
-  const invalidate = () => qc.invalidateQueries({ queryKey: ["sb-notifications-all"] });
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: ["sb-notifications-all"] });
+    qc.invalidateQueries({ queryKey: ["sb-notifications"] });
+  };
 
   const createMut = useMutation({
     mutationFn: () => createNotification(form),
@@ -739,11 +756,13 @@ function NotificationsTab() {
     mutationFn: ({ id, isActive }: { id: number; isActive: boolean }) =>
       toggleNotification(id, isActive),
     onSuccess: invalidate,
+    onError: (e: any) => toast({ title: "Failed to update notification", description: e.message, variant: "destructive" }),
   });
 
   const deleteMut = useMutation({
     mutationFn: (id: number) => deleteNotification(id),
     onSuccess: () => { invalidate(); toast({ title: "Notification deleted" }); },
+    onError: (e: any) => toast({ title: "Failed to delete notification", description: e.message, variant: "destructive" }),
   });
 
   const typeColors: Record<string, string> = { info: "bg-blue-500", success: "bg-green-500", warning: "bg-yellow-500", error: "bg-red-500" };
@@ -755,6 +774,7 @@ function NotificationsTab() {
         <Btn onClick={() => setShowForm(v => !v)}><Plus size={14} /> New Notification</Btn>
       </div>
 
+      <QueryError error={error} />
       {showForm && (
         <div className="bg-white border border-gray-200 rounded-xl p-5 space-y-3">
           <h3 className="font-medium text-gray-900 text-sm">New Banner Notification</h3>
@@ -805,7 +825,7 @@ function NotificationsTab() {
             </div>
           </div>
         ))}
-        {!isLoading && notifs.length === 0 && (
+        {!isLoading && !error && notifs.length === 0 && (
           <div className="text-center py-12 text-gray-400 text-sm">No notifications. Create one to show a banner on the site.</div>
         )}
       </div>
@@ -816,47 +836,17 @@ function NotificationsTab() {
 // ─── Analytics Tab ────────────────────────────────────────────────────────────
 
 function AnalyticsTab() {
-  const weekData = [
-    { day: "Mon", visits: 12 }, { day: "Tue", visits: 19 }, { day: "Wed", visits: 8 },
-    { day: "Thu", visits: 24 }, { day: "Fri", visits: 31 }, { day: "Sat", visits: 14 }, { day: "Sun", visits: 9 },
-  ];
-  const COLORS = ["#4f46e5", "#7c3aed", "#2563eb", "#059669", "#d97706", "#dc2626"];
-  const eventTypes = [
-    { name: "Page Views", value: 42 }, { name: "Project Clicks", value: 28 },
-    { name: "Contact Opens", value: 18 }, { name: "Blog Reads", value: 12 },
-  ];
-
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 max-w-2xl">
       <h2 className="font-semibold text-gray-900">Analytics</h2>
-      <p className="text-sm text-gray-500">
-        Analytics data is currently shown as sample data. Integrate a real analytics provider (e.g. Plausible, PostHog) to track real visits.
-      </p>
-      <div className="grid lg:grid-cols-2 gap-6">
-        <div className="bg-white border border-gray-200 rounded-xl p-5">
-          <h3 className="font-semibold text-gray-900 mb-4 text-sm">Weekly Visits</h3>
-          <ResponsiveContainer width="100%" height={200}>
-            <BarChart data={weekData} barSize={24}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-              <XAxis dataKey="day" tick={{ fontSize: 11 }} />
-              <YAxis tick={{ fontSize: 11 }} />
-              <Tooltip />
-              <Bar dataKey="visits" fill="#4f46e5" radius={[4, 4, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-        <div className="bg-white border border-gray-200 rounded-xl p-5">
-          <h3 className="font-semibold text-gray-900 mb-4 text-sm">Event Types</h3>
-          <ResponsiveContainer width="100%" height={200}>
-            <PieChart>
-              <Pie data={eventTypes} cx="50%" cy="50%" innerRadius={50} outerRadius={80} dataKey="value" nameKey="name"
-                label={({ name, percent }: any) => `${name} ${(percent * 100).toFixed(0)}%`} labelLine={false} fontSize={10}>
-                {eventTypes.map((_: any, i: number) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
-              </Pie>
-              <Tooltip />
-            </PieChart>
-          </ResponsiveContainer>
-        </div>
+      <div className="rounded-xl border border-amber-200 bg-amber-50 p-5" role="status">
+        <h3 className="font-semibold text-amber-900 text-sm">Traffic reporting is not configured</h3>
+        <p className="mt-2 text-sm leading-relaxed text-amber-800">
+          This dashboard has no connected analytics reporting provider, so it cannot show verified visit or engagement metrics. To enable Google Analytics reporting, an administrator must configure Google Analytics Data API credentials and the GA4 property ID for this site.
+        </p>
+        <p className="mt-2 text-xs text-amber-700">
+          This requirement is separate from site tracking. No tracking credentials or sample metrics are stored or displayed here.
+        </p>
       </div>
     </div>
   );
@@ -867,7 +857,7 @@ function AnalyticsTab() {
 function ProfileTab() {
   const qc = useQueryClient();
   const { toast } = useToast();
-  const { data: profile } = useQuery<ProfileSettings>({
+  const { data: profile, isLoading, error } = useQuery<ProfileSettings>({
     queryKey: ["sb-profile"],
     queryFn: fetchProfileSettings,
   });
@@ -903,6 +893,7 @@ function ProfileTab() {
     mutationFn: () => updateProfileSettings(form),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["sb-profile"] });
+      qc.invalidateQueries({ queryKey: ["sb-public-profile"] });
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
       toast({ title: "Profile saved — changes will appear on the site" });
@@ -930,11 +921,13 @@ function ProfileTab() {
     <div className="space-y-6 max-w-xl">
       <div className="flex items-center justify-between">
         <h2 className="font-semibold text-gray-900">Profile &amp; Contact</h2>
-        <Btn onClick={() => saveMut.mutate()} disabled={saveMut.isPending || Object.keys(form).length === 0}>
+        <Btn onClick={() => saveMut.mutate()} disabled={isLoading || !!error || saveMut.isPending || Object.keys(form).length === 0}>
           {saved ? <><Check size={14} /> Saved</> : <><Save size={14} /> Save Changes</>}
         </Btn>
       </div>
 
+      <QueryError error={error} />
+      {isLoading && <p className="text-sm text-gray-500">Loading profile settings…</p>}
       {/* Avatar */}
       <div className="bg-white border border-gray-200 rounded-xl p-5 space-y-4">
         <h3 className="font-medium text-gray-900 text-sm">Avatar / Profile Picture</h3>
@@ -978,10 +971,6 @@ function ProfileTab() {
         <div className="grid grid-cols-2 gap-4">
           <Field label="Display Name" field="displayName" placeholder="Mostafa Mohamed" />
           <Field label="Role / Title" field="role" placeholder="Full-Stack Developer" />
-        </div>
-        <div className="grid grid-cols-2 gap-4">
-          <Field label="Logo Text (nav)" field="logoText" placeholder="M" />
-          <Field label="Site Name (nav)" field="siteName" placeholder="mmohamed ~/." />
         </div>
       </div>
 
@@ -1032,7 +1021,7 @@ function ProfileTab() {
 function SettingsTab() {
   const qc = useQueryClient();
   const { toast } = useToast();
-  const { data: settings = [] } = useQuery<{ key: string; value: string }[]>({
+  const { data: settings = [], isLoading, error } = useQuery<{ key: string; value: string }[]>({
     queryKey: ["sb-site-settings"],
     queryFn: fetchSiteSettings,
   });
@@ -1060,11 +1049,13 @@ function SettingsTab() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="font-semibold text-gray-900">Settings</h2>
-        <Btn onClick={() => saveMut.mutate()} disabled={saveMut.isPending}>
+        <Btn onClick={() => saveMut.mutate()} disabled={isLoading || !!error || saveMut.isPending}>
           {saved ? <><Check size={14} /> Saved</> : <><Save size={14} /> Save Changes</>}
         </Btn>
       </div>
 
+      <QueryError error={error} />
+      {isLoading && <p className="text-sm text-gray-500">Loading site settings…</p>}
       <div className="bg-white border border-gray-200 rounded-xl p-5 max-w-xl space-y-4">
         <h3 className="font-medium text-gray-900 text-sm">Site Settings</h3>
         <div>
@@ -1201,11 +1192,24 @@ export default function AdminDashboard() {
       qc.clear();
       toast({ title: "Logged out" });
     },
+    onError: (e: any) => toast({ title: "Logout failed", description: e.message, variant: "destructive" }),
   });
 
   if (isLoading) return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center">
       <Loader2 className="animate-spin text-gray-400" size={32} />
+    </div>
+  );
+
+  if (!isSupabaseConfigured) return (
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+      <div role="alert" className="max-w-lg rounded-xl border border-amber-200 bg-amber-50 p-6 text-amber-900">
+        <h1 className="font-semibold">Admin dashboard is not configured</h1>
+        <p className="mt-2 text-sm">
+          Set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> in the deployment environment, then rebuild the site.
+        </p>
+        <a href="/" className="mt-4 inline-block text-sm underline">Back to portfolio</a>
+      </div>
     </div>
   );
 

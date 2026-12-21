@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Mail, Download } from "lucide-react";
 import { useLang } from "@/contexts/LanguageContext";
@@ -47,11 +47,11 @@ function QuoteCard({ mobile = false }: { mobile?: boolean }) {
         : "hidden lg:flex absolute right-8 top-1/2 -translate-y-1/2 w-[340px] flex-col"
       }
       style={{
-        background: "hsl(222 42% 10%)",
-        border: "1px solid hsl(222 28% 19%)",
+        background: "hsl(0 0% 10%)",
+        border: "1px solid hsl(0 0% 22%)",
         borderRadius: "12px",
         overflow: "hidden",
-        boxShadow: "0 32px 80px rgba(0,0,0,0.45), 0 0 0 1px hsl(222 28% 14%)",
+        boxShadow: "0 32px 80px rgba(0,0,0,0.45), 0 0 0 1px hsl(0 0% 14%)",
       }}
     >
       {/* macOS-style title bar */}
@@ -59,8 +59,8 @@ function QuoteCard({ mobile = false }: { mobile?: boolean }) {
         className="flex items-center gap-2 px-4"
         style={{
           height: "38px",
-          background: "hsl(222 42% 12%)",
-          borderBottom: "1px solid hsl(222 28% 17%)",
+          background: "hsl(0 0% 12%)",
+          borderBottom: "1px solid hsl(0 0% 19%)",
         }}
       >
         <div className="flex items-center gap-1.5">
@@ -70,9 +70,9 @@ function QuoteCard({ mobile = false }: { mobile?: boolean }) {
         </div>
         <div
           className="flex items-center gap-1.5 ml-3 px-3 py-1 rounded-md"
-          style={{ background: "hsl(222 36% 15%)", border: "1px solid hsl(222 28% 20%)" }}
+          style={{ background: "hsl(0 0% 16%)", border: "1px solid hsl(0 0% 24%)" }}
         >
-          <span style={{ fontSize: "10px", color: "hsl(211 90% 65%)" }}>✦</span>
+          <span style={{ fontSize: "10px", color: "hsl(0 0% 76%)" }}>✦</span>
           <span style={{ fontSize: "11px", color: "hsl(215 18% 62%)", fontFamily: "system-ui, sans-serif", letterSpacing: "0.02em" }}>
             thought of the day
           </span>
@@ -82,10 +82,10 @@ function QuoteCard({ mobile = false }: { mobile?: boolean }) {
       {/* Content */}
       <div className="p-6 flex flex-col gap-4">
         <div className="flex gap-2 items-start">
-          <span style={{ fontSize: "28px", lineHeight: 1, color: "hsl(211 90% 60%)", fontFamily: "Georgia, serif", marginTop: "-2px", opacity: 0.9 }}>"</span>
+          <span style={{ fontSize: "28px", lineHeight: 1, color: "hsl(0 0% 68%)", fontFamily: "Georgia, serif", marginTop: "-2px", opacity: 0.9 }}>"</span>
           <p
             style={{
-              color: "hsl(213 40% 86%)",
+              color: "hsl(0 0% 86%)",
               fontSize: "12.5px",
               lineHeight: "1.9",
               fontFamily: lang === "ar" ? "system-ui, sans-serif" : "'JetBrains Mono', 'Fira Code', monospace",
@@ -96,29 +96,29 @@ function QuoteCard({ mobile = false }: { mobile?: boolean }) {
           >
             {displayQuote}
           </p>
-          <span style={{ fontSize: "28px", lineHeight: 1, color: "hsl(211 90% 60%)", fontFamily: "Georgia, serif", marginTop: "auto", opacity: 0.9, alignSelf: "flex-end" }}>"</span>
+          <span style={{ fontSize: "28px", lineHeight: 1, color: "hsl(0 0% 68%)", fontFamily: "Georgia, serif", marginTop: "auto", opacity: 0.9, alignSelf: "flex-end" }}>"</span>
         </div>
 
         <div
           className="flex items-center justify-between pt-3"
-          style={{ borderTop: "1px solid hsl(222 28% 17%)" }}
+          style={{ borderTop: "1px solid hsl(0 0% 19%)" }}
         >
           <div className="flex items-center gap-2.5">
             <div
               style={{
                 width: "32px", height: "32px", borderRadius: "8px",
-                background: "hsl(211 90% 60% / 0.12)",
-                border: "1px solid hsl(211 90% 60% / 0.25)",
+                background: "hsl(0 0% 65% / 0.12)",
+                border: "1px solid hsl(0 0% 65% / 0.25)",
                 display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
               }}
             >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="hsl(211 90% 65%)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="hsl(0 0% 76%)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z" />
                 <path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z" />
               </svg>
             </div>
             <div>
-              <p style={{ color: "hsl(211 90% 65%)", fontSize: "11.5px", fontWeight: 600, fontFamily: "monospace" }}>
+              <p style={{ color: "hsl(0 0% 76%)", fontSize: "11.5px", fontWeight: 600, fontFamily: "monospace" }}>
                 — {quote.author}
               </p>
             </div>
@@ -126,12 +126,12 @@ function QuoteCard({ mobile = false }: { mobile?: boolean }) {
           <span
             style={{
               fontSize: "10px",
-              color: "hsl(215 18% 40%)",
+              color: "hsl(0 0% 52%)",
               fontFamily: "monospace",
-              background: "hsl(222 36% 15%)",
+              background: "hsl(0 0% 16%)",
               padding: "2px 8px",
               borderRadius: "4px",
-              border: "1px solid hsl(222 28% 20%)",
+              border: "1px solid hsl(0 0% 24%)",
             }}
           >
             quote of the day
@@ -144,16 +144,23 @@ function QuoteCard({ mobile = false }: { mobile?: boolean }) {
 
 export default function HeroSection() {
   const { lang, t } = useLang();
-  const roles = lang === "ar" ? ROLES_AR : ROLES_EN;
-  const role = useTypewriter(roles);
-
   const { data: settings = [] } = useQuery<{ key: string; value: string }[]>({
     queryKey: ["sb-site-settings"],
     queryFn: () => import("@/lib/supabase").then(m => m.fetchSiteSettings()),
     staleTime: 60_000,
   });
+  const { data: profile } = useQuery({
+    queryKey: ["sb-public-profile"],
+    queryFn: () => import("@/lib/supabase").then(m => m.fetchProfileSettings()),
+    staleTime: 60_000,
+  });
+  const roles = useMemo(() => {
+    const defaults = lang === "ar" ? ROLES_AR : ROLES_EN;
+    return profile?.role ? [profile.role, ...defaults.filter(r => r !== profile.role)] : defaults;
+  }, [lang, profile?.role]);
+  const role = useTypewriter(roles);
 
-  const isAvailable = settings.find(s => s.key === "available_for_projects")?.value !== "false";
+  const isAvailable = profile?.isAvailable ?? settings.find(s => s.key === "available_for_projects")?.value !== "false";
 
   const techStack = ["React", "TypeScript", "Python", "C++", "Node.js", "Ruby", "Godot"];
 
