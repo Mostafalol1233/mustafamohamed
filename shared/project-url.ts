@@ -40,7 +40,7 @@ export function resolveProjectLiveUrl(project: {
   id: number; title: string; description: string; liveUrl?: string | null;
 }): string | null {
   if (project.id === 23 && project.title.trim().toLowerCase() === "bmo" &&
-      project.description.trim().toUpperCase() === "ADVENTURE TIME PORTFOLIO 3D MODEL" &&
+      project.description.trim().replace(/\s+/g, " ").toUpperCase() === "ADVENTURE TIME PORTFOLIO 3D MODEL" &&
       project.liveUrl?.trim().toLowerCase() === "bmo") {
     return "https://bmo.iammo.dev/";
   }

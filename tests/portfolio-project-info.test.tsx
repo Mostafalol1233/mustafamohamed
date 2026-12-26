@@ -42,7 +42,7 @@ test("ProjectInfo resolves the verified legacy BMO row to its canonical URL", ()
       project={project({
         id: 23,
         title: "Bmo",
-        description: "ADVENTURE TIME PORTFOLIO 3D MODEL",
+        description: "ADVENTURE TIME PORTFOLIO\n3D MODEL\n",
         liveUrl: "bmo",
       })}
       visible
