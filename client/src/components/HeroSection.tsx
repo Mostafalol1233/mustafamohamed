@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Mail, Download } from "lucide-react";
 import { useLang } from "@/contexts/LanguageContext";
 import { useQuery } from "@tanstack/react-query";
@@ -9,6 +9,7 @@ const ROLES_EN = ["Full-Stack Developer", "Game Developer", "Bot & Automation En
 const ROLES_AR = ["مطور ويب متكامل", "مطور ألعاب", "مهندس أتمتة وبوتات", "مهندس برمجيات"];
 
 function useTypewriter(words: string[], speed = 75, pause = 2000) {
+  const reduceMotion = useReducedMotion();
   const [display, setDisplay] = useState(() => words[0] ?? "");
   const [wi, setWi] = useState(0);
   const [ci, setCi] = useState(() => words[0]?.length ?? 0);
@@ -19,6 +20,7 @@ function useTypewriter(words: string[], speed = 75, pause = 2000) {
   }, [words]);
 
   useEffect(() => {
+    if (reduceMotion) { setDisplay(words[0] ?? ""); return; }
     const w = words[wi];
     if (!w) return;
     let t: ReturnType<typeof setTimeout>;
@@ -28,7 +30,7 @@ function useTypewriter(words: string[], speed = 75, pause = 2000) {
     else { setDel(false); setWi(i => (i + 1) % words.length); }
     setDisplay(w.slice(0, ci));
     return () => clearTimeout(t);
-  }, [ci, del, wi, words, speed, pause]);
+  }, [ci, del, wi, words, speed, pause, reduceMotion]);
   return display;
 }
 
@@ -165,7 +167,7 @@ export default function HeroSection() {
   const techStack = ["React", "TypeScript", "Python", "C++", "Node.js", "Ruby", "Godot"];
 
   return (
-    <section id="home" className="min-h-screen flex items-center pt-16 section-padding relative overflow-hidden">
+    <section id="home" className="min-h-screen flex items-center pt-16 section-padding relative overflow-hidden" style={{ minHeight: "100svh" }}>
       <div className="absolute inset-0 pointer-events-none"
         style={{
           backgroundImage: "linear-gradient(hsl(var(--border)) 1px, transparent 1px), linear-gradient(to right, hsl(var(--border)) 1px, transparent 1px)",

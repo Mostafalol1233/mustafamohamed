@@ -8,6 +8,7 @@ import {
   User, Save, ToggleLeft, ToggleRight, Upload, Image as ImageIcon,
 } from "lucide-react";
 import type { Project, ContactMessage, Notification, BlogPost } from "@shared/schema";
+import { resolveProjectLiveUrl } from "@shared/project-url";
 import {
   supabase,
   adminLogin, adminLogout,
@@ -226,7 +227,7 @@ function ProjectsTab() {
     mutationFn: () => createProject({
       title: form.title, description: form.description,
       technologies: form.technologies.split(",").map((t: string) => t.trim()).filter(Boolean),
-      liveUrl: form.liveUrl || undefined, githubUrl: form.githubUrl || undefined,
+      liveUrl: form.liveUrl, githubUrl: form.githubUrl,
       imageUrl: form.imageUrl || undefined, isVisible: form.isVisible,
     }),
     onSuccess: () => { invalidate(); setShowForm(false); resetForm(); toast({ title: "Project created" }); },
@@ -261,7 +262,7 @@ function ProjectsTab() {
     setForm({
       title: p.title, description: p.description,
       technologies: (p.technologies || []).join(", "),
-      liveUrl: p.liveUrl || "", githubUrl: p.githubUrl || "",
+      liveUrl: resolveProjectLiveUrl(p) ?? p.liveUrl ?? "", githubUrl: p.githubUrl || "",
       imageUrl: p.imageUrl || "", isVisible: p.isVisible ?? true,
     });
     setEditId(p.id);
@@ -298,9 +299,12 @@ function ProjectsTab() {
                   <textarea rows={2} value={(form as any)[key]} onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))}
                     className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-gray-900 resize-none" />
                 ) : (
-                  <input type="text" value={(form as any)[key]} onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))}
+                  <input type="text" inputMode={key === "liveUrl" || key === "githubUrl" ? "url" : undefined}
+                    placeholder={key === "liveUrl" ? "example.com/project" : key === "githubUrl" ? "github.com/user/repo" : undefined}
+                    value={(form as any)[key]} onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))}
                     className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-gray-900" />
                 )}
+                {key === "liveUrl" && <p className="mt-1 text-xs text-gray-500">Enter the complete domain; https:// is added if omitted.</p>}
               </div>
             ))}
 

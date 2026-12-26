@@ -19,7 +19,7 @@ export default function Navigation({ showAdminButton = false }: { showAdminButto
     staleTime: 60_000,
   });
   const logoImageUrl = settings.find(s => s.key === "logo_image_url")?.value;
-  const siteName = settings.find(s => s.key === "site_name")?.value || "mmohamed";
+  const siteName = settings.find(s => s.key === "site_name")?.value || "iammo";
 
   const navLinks = [
     { label: t.nav.home, id: "home" },
@@ -44,8 +44,18 @@ export default function Navigation({ showAdminButton = false }: { showAdminButto
     return () => obs.disconnect();
   }, [lang]);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen]);
+
   const go = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById(id)?.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth" });
     setMobileOpen(false);
   };
 
@@ -66,7 +76,7 @@ export default function Navigation({ showAdminButton = false }: { showAdminButto
       : "bg-white/95 backdrop-blur-md border-b border-border"
     : "bg-transparent";
 
-  const utilBtn = `flex items-center justify-center w-8 h-8 transition-all duration-200 rounded-md ${
+  const utilBtn = `flex items-center justify-center w-11 h-11 transition-all duration-200 rounded-md ${
     isDark
       ? "text-[#8b949e] hover:text-[#e6edf3]"
       : "text-muted-foreground hover:text-foreground"
@@ -81,7 +91,8 @@ export default function Navigation({ showAdminButton = false }: { showAdminButto
             {/* ── Logo ── */}
             <button
               onClick={() => go("home")}
-              className="flex items-center gap-2 group"
+              className="flex min-h-11 items-center gap-2 group"
+              aria-label="Go to home"
               data-testid="nav-logo"
             >
               <div className="w-7 h-7 bg-foreground rounded-md flex items-center justify-center flex-shrink-0 overflow-hidden">
@@ -111,25 +122,21 @@ export default function Navigation({ showAdminButton = false }: { showAdminButto
                   <button
                     key={id}
                     onClick={() => go(id)}
-                    data-testid={`nav-${id}`}
-                    className="relative px-3 py-1.5 text-sm transition-all duration-200 group"
+                    className="relative min-h-11 px-3 py-1.5 text-sm transition-all duration-200 group"
                     style={{
-                      fontFamily: isActive ? "'JetBrains Mono', 'Fira Code', monospace" : "inherit",
+                      fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
                       color: isActive
                         ? "hsl(var(--primary))"
                         : isDark ? "#8b949e" : "hsl(var(--muted-foreground))",
-                      fontWeight: isActive ? 600 : 400,
+                      fontWeight: 400,
                     }}
+                    data-testid={`nav-${id}`}
                   >
-                    {isActive ? (
-                      <span>
-                        <span style={{ opacity: 0.6 }}>[</span>
-                        {label}
-                        <span style={{ opacity: 0.6 }}>]</span>
-                      </span>
-                    ) : (
-                      <span className="group-hover:text-foreground transition-colors">{label}</span>
-                    )}
+                    <span className="group-hover:text-foreground transition-colors">
+                      <span aria-hidden="true" style={{ opacity: isActive ? 0.6 : 0 }}>[</span>
+                      {label}
+                      <span aria-hidden="true" style={{ opacity: isActive ? 0.6 : 0 }}>]</span>
+                    </span>
                     {/* active underline */}
                     {isActive && (
                       <span
@@ -148,6 +155,7 @@ export default function Navigation({ showAdminButton = false }: { showAdminButto
               <button
                 onClick={switchLang}
                 className={utilBtn}
+                aria-label={lang === "en" ? "Switch to Arabic" : "التبديل إلى الإنجليزية"}
                 title={lang === "en" ? "Switch to Arabic" : "التبديل إلى الإنجليزية"}
                 data-testid="nav-lang"
               >
@@ -158,6 +166,7 @@ export default function Navigation({ showAdminButton = false }: { showAdminButto
               <button
                 onClick={toggleTheme}
                 className={utilBtn}
+                aria-label={themeMode === "light" ? "Switch to dark" : themeMode === "dark" ? "Follow system" : "Switch to light"}
                 title={themeMode === "light" ? "Switch to dark" : themeMode === "dark" ? "Follow system" : "Switch to light"}
                 data-testid="nav-theme"
               >
@@ -182,6 +191,9 @@ export default function Navigation({ showAdminButton = false }: { showAdminButto
               <button
                 onClick={() => setMobileOpen(o => !o)}
                 className={`md:hidden p-2 rounded-md transition-all ${utilBtn}`}
+                aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+                aria-expanded={mobileOpen}
+                aria-controls="mobile-navigation"
                 data-testid="nav-mobile-toggle"
               >
                 {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
@@ -192,8 +204,12 @@ export default function Navigation({ showAdminButton = false }: { showAdminButto
       </nav>
 
       {/* ── Mobile drawer ── */}
-      <div className={`fixed inset-0 z-40 md:hidden transition-all duration-300 ${mobileOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}>
-        <div className="absolute inset-0 bg-black/30" onClick={() => setMobileOpen(false)} />
+      <div
+        id="mobile-navigation"
+        className={`fixed inset-0 z-40 md:hidden transition-all duration-300 ${mobileOpen ? "visible opacity-100 pointer-events-auto" : "invisible opacity-0 pointer-events-none"}`}
+        aria-hidden={!mobileOpen}
+      >
+        <div className="absolute inset-0 bg-black/30" onClick={() => setMobileOpen(false)} aria-hidden="true" />
         <div
           className={`absolute top-0 right-0 h-full w-64 border-l shadow-xl transition-transform duration-300 ${mobileOpen ? "translate-x-0" : "translate-x-full"}`}
           style={{ background: isDark ? "#0d1117" : "#fff", borderColor: isDark ? "#21262d" : "hsl(var(--border))" }}
@@ -203,16 +219,16 @@ export default function Navigation({ showAdminButton = false }: { showAdminButto
               className="text-sm font-semibold"
               style={{ fontFamily: "monospace", color: isDark ? "#e6edf3" : "hsl(var(--foreground))" }}
             >
-              mmohamed <span style={{ color: "hsl(var(--primary))" }}>~/</span>
+              {siteName} <span style={{ color: "hsl(var(--primary))" }}>~/</span>
             </span>
             <div className="flex items-center gap-2">
-              <button onClick={toggleTheme} className={utilBtn}>
+              <button onClick={toggleTheme} className={utilBtn} aria-label="Change color theme">
                 {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
               </button>
-              <button onClick={switchLang} className={utilBtn}>
+              <button onClick={switchLang} className={utilBtn} aria-label={lang === "en" ? "Switch to Arabic" : "التبديل إلى الإنجليزية"}>
                 <Globe className="w-3.5 h-3.5" />
               </button>
-              <button onClick={() => setMobileOpen(false)} className={utilBtn}>
+              <button onClick={() => setMobileOpen(false)} className={utilBtn} aria-label="Close navigation menu">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -224,17 +240,17 @@ export default function Navigation({ showAdminButton = false }: { showAdminButto
                 <button
                   key={id}
                   onClick={() => go(id)}
-                  className="w-full text-left px-3 py-2.5 rounded-lg text-sm transition-all"
+                  className="w-full min-h-11 text-left px-3 py-2.5 rounded-lg text-sm transition-all"
                   style={{
-                    fontFamily: isActive ? "monospace" : "inherit",
+                    fontFamily: "monospace",
                     color: isActive
                       ? "hsl(var(--primary))"
                       : isDark ? "#8b949e" : "hsl(var(--muted-foreground))",
                     background: isActive ? (isDark ? "#161b22" : "hsl(var(--secondary))") : "transparent",
-                    fontWeight: isActive ? 600 : 400,
+                    fontWeight: 400,
                   }}
                 >
-                  {isActive ? `[${label}]` : label}
+                  <span aria-hidden="true" style={{ opacity: isActive ? 1 : 0 }}>[</span>{label}<span aria-hidden="true" style={{ opacity: isActive ? 1 : 0 }}>]</span>
                 </button>
               );
             })}

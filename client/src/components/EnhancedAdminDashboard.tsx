@@ -13,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import type { Review, ContactMessage, Project, Certificate, Notification, Client, SiteSetting } from "@shared/schema";
 import { useState } from "react";
 import { Star, X, Eye, EyeOff, Plus, Edit, Trash2, Upload, Image, Settings2 } from "lucide-react";
+import { normalizeProjectUrl, projectUrlForSave } from "@shared/project-url";
 
 export default function EnhancedAdminDashboard() {
   const { isAuthenticated } = useAuth();
@@ -351,6 +352,15 @@ export default function EnhancedAdminDashboard() {
 
   const handleProjectSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    let liveUrl: string | null;
+    let githubUrl: string | null;
+    try {
+      liveUrl = projectUrlForSave(projectForm.liveUrl, "Live URL");
+      githubUrl = projectUrlForSave(projectForm.githubUrl, "GitHub URL");
+    } catch (error) {
+      toast({ title: "Invalid project URL", description: (error as Error).message, variant: "destructive" });
+      return;
+    }
     const formData = new FormData();
     
     if (editingProject) {
@@ -359,8 +369,8 @@ export default function EnhancedAdminDashboard() {
       formData.append("technologies", JSON.stringify(
         projectForm.technologies ? projectForm.technologies.split(",").map(t => t.trim()) : editingProject.technologies
       ));
-      formData.append("liveUrl", projectForm.liveUrl || editingProject.liveUrl || "");
-      formData.append("githubUrl", projectForm.githubUrl || editingProject.githubUrl || "");
+      formData.append("liveUrl", liveUrl ?? "");
+      formData.append("githubUrl", githubUrl ?? "");
       formData.append("isVisible", String(projectForm.isVisible));
       if (projectForm.imageFile) {
         formData.append("image", projectForm.imageFile);
@@ -370,8 +380,8 @@ export default function EnhancedAdminDashboard() {
       formData.append("title", projectForm.title);
       formData.append("description", projectForm.description);
       formData.append("technologies", JSON.stringify(projectForm.technologies.split(",").map(t => t.trim())));
-      formData.append("liveUrl", projectForm.liveUrl);
-      formData.append("githubUrl", projectForm.githubUrl);
+      formData.append("liveUrl", liveUrl ?? "");
+      formData.append("githubUrl", githubUrl ?? "");
       formData.append("isVisible", String(projectForm.isVisible));
       if (projectForm.imageFile) {
         formData.append("image", projectForm.imageFile);
@@ -685,7 +695,8 @@ export default function EnhancedAdminDashboard() {
                         <Label htmlFor="liveUrl">Live URL</Label>
                         <Input
                           id="liveUrl"
-                          type="url"
+                          type="text"
+                          inputMode="url"
                           value={projectForm.liveUrl}
                           onChange={(e) => setProjectForm({ ...projectForm, liveUrl: e.target.value })}
                           placeholder="https://example.com"
@@ -695,7 +706,8 @@ export default function EnhancedAdminDashboard() {
                         <Label htmlFor="githubUrl">GitHub URL</Label>
                         <Input
                           id="githubUrl"
-                          type="url"
+                          type="text"
+                          inputMode="url"
                           value={projectForm.githubUrl}
                           onChange={(e) => setProjectForm({ ...projectForm, githubUrl: e.target.value })}
                           placeholder="https://github.com/username/repo"
@@ -787,13 +799,13 @@ export default function EnhancedAdminDashboard() {
                                 </div>
                               )}
                               <div className="flex gap-4 mt-2 text-sm">
-                                {project.liveUrl && (
-                                  <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+                                {normalizeProjectUrl(project.liveUrl) && (
+                                  <a href={normalizeProjectUrl(project.liveUrl)!} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
                                     Live Demo
                                   </a>
                                 )}
-                                {project.githubUrl && (
-                                  <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+                                {normalizeProjectUrl(project.githubUrl) && (
+                                  <a href={normalizeProjectUrl(project.githubUrl)!} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
                                     GitHub
                                   </a>
                                 )}

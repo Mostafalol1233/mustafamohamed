@@ -20,6 +20,7 @@ import {
 import multer from "multer";
 import path from "path";
 import { promises as fs } from "fs";
+import { projectUrlForSave } from "@shared/project-url";
 
 const upload = multer({
   storage: multer.diskStorage({
@@ -213,7 +214,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       const validated = insertProjectSchema.parse({
         title: req.body.title, description: req.body.description, technologies,
-        liveUrl: req.body.liveUrl, githubUrl: req.body.githubUrl, imageUrl,
+        liveUrl: projectUrlForSave(req.body.liveUrl, "Live URL"),
+        githubUrl: projectUrlForSave(req.body.githubUrl, "GitHub URL"), imageUrl,
         isVisible: req.body.isVisible !== undefined ? req.body.isVisible === "true" : true,
       });
       res.json(await storage.createProject(validated as any));
@@ -235,6 +237,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       const data: any = { title: req.body.title, description: req.body.description, technologies, liveUrl: req.body.liveUrl, githubUrl: req.body.githubUrl };
+      if (data.liveUrl !== undefined) data.liveUrl = projectUrlForSave(data.liveUrl, "Live URL");
+      if (data.githubUrl !== undefined) data.githubUrl = projectUrlForSave(data.githubUrl, "GitHub URL");
       if (imageUrl !== undefined) data.imageUrl = imageUrl;
       if (req.body.isVisible !== undefined) data.isVisible = req.body.isVisible === "true" || req.body.isVisible === true;
       Object.keys(data).forEach((k) => data[k] === undefined && delete data[k]);

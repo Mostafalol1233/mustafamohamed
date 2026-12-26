@@ -1,9 +1,41 @@
 import { useState, useEffect, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { Project } from "@shared/schema";
-import { ExternalLink, Github, ChevronLeft, ChevronRight } from "lucide-react";
+import { ExternalLink, Github, ChevronLeft, ChevronRight, FileText, Image, Code2, Sparkles } from "lucide-react";
 import { DragonConsole } from "./DragonConsole";
 import { useLang } from "@/contexts/LanguageContext";
+import { normalizeProjectUrl, resolveProjectLiveUrl } from "@shared/project-url";
+
+const BMO_TOOLS_URL = "https://tools.iammo.dev";
+
+const BMO_TOOLS_FALLBACK: Project = {
+  id: -1,
+  title: "BMO Tools",
+  description: "PDF, image, developer, and AI tools",
+  imageUrl: null,
+  technologies: ["PDF tools", "Image tools", "Developer tools", "AI tools"],
+  liveUrl: BMO_TOOLS_URL,
+  githubUrl: null,
+  isVisible: true,
+  createdAt: null,
+};
+
+function isBmoToolsProject(project: Project): boolean {
+  return /bmo\s*tools/i.test(project.title) || /(?:bmo-tools\.vercel\.app|tools\.iammo\.dev)/i.test(project.liveUrl ?? "");
+}
+
+function ensureBmoToolsProject(projects: Project[]): Project[] {
+  let hasBmoTools = false;
+  const normalizedProjects = projects.filter(project => {
+    if (!isBmoToolsProject(project)) return true;
+    if (hasBmoTools) return false;
+    hasBmoTools = true;
+    return true;
+  });
+
+  const featured = normalizedProjects.find(isBmoToolsProject) ?? BMO_TOOLS_FALLBACK;
+  return [featured, ...normalizedProjects.filter(project => !isBmoToolsProject(project))];
+}
 
 function inferCategory(p: Project): string {
   const t = (p.title + " " + (p.description ?? "")).toLowerCase();
@@ -18,9 +50,9 @@ function inferCategory(p: Project): string {
 }
 
 function extractDomain(url?: string | null): string {
-  if (!url) return "portfolio.dev";
-  try { return new URL(url).hostname.replace(/^www\./, ""); }
-  catch { return url.replace(/^https?:\/\/(www\.)?/, "").split("/")[0]; }
+  const normalized = normalizeProjectUrl(url);
+  if (!normalized) return "portfolio.dev";
+  return new URL(normalized).hostname.replace(/^www\./, "");
 }
 
 const IMPACT_METRICS: Record<string, { label: string; value: string }[]> = {};
@@ -37,6 +69,7 @@ const CATEGORY_COLORS: Record<string, { bg: string; text: string; border: string
 };
 
 function ProjectImage({ project, domain }: { project: Project; domain: string }) {
+  const { lang } = useLang();
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -47,6 +80,31 @@ function ProjectImage({ project, domain }: { project: Project; domain: string })
 
   // Only use imageUrl if the admin has set one directly — no unreliable third-party screenshot services
   const imgSrc = project.imageUrl || null;
+
+  if (isBmoToolsProject(project)) {
+    const categories = lang === "ar"
+      ? [[FileText, "مستندات PDF"], [Image, "الصور"], [Code2, "المطورون"], [Sparkles, "الذكاء الاصطناعي"]] as const
+      : [[FileText, "PDF documents"], [Image, "Images"], [Code2, "Developer tools"], [Sparkles, "AI tools"]] as const;
+    return (
+      <div className="w-full h-full flex items-center justify-center p-5 sm:p-10" style={{ background: "linear-gradient(145deg, #111a32, #192a4b)" }}>
+        <div className="w-full max-w-xl text-white" dir={lang === "ar" ? "rtl" : "ltr"}>
+          <p className="text-xs font-medium tracking-widest uppercase mb-2" style={{ color: "#afc8ff" }}>tools.iammo.dev</p>
+          <h3 className="text-2xl sm:text-4xl font-bold tracking-tight mb-2">BMO Tools</h3>
+          <p className="text-sm sm:text-base mb-5" style={{ color: "#c3d1eb" }}>
+            {lang === "ar" ? "أدوات عملية، في مكان واحد." : "Useful tools, all in one place."}
+          </p>
+          <div className="grid grid-cols-2 gap-2 sm:gap-3">
+            {categories.map(([Icon, label]) => (
+              <div key={label} className="flex items-center gap-2 rounded-lg px-3 py-3 text-xs sm:text-sm" style={{ background: "#273a5d", border: "1px solid #405477" }}>
+                <Icon size={17} aria-hidden="true" style={{ color: "#a8c5ff", flexShrink: 0 }} />
+                <span>{label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (!imgSrc || failed) {
     // Styled placeholder that looks intentional
@@ -110,7 +168,7 @@ function ProjectImage({ project, domain }: { project: Project; domain: string })
 }
 
 function BrowserMockup({ project, visible }: { project: Project; visible: boolean }) {
-  const domain = extractDomain(project.liveUrl);
+  const domain = extractDomain(resolveProjectLiveUrl(project));
   return (
     <div style={{
       opacity: visible ? 1 : 0, transform: visible ? "scale(1)" : "scale(0.96)",
@@ -141,18 +199,24 @@ function BrowserMockup({ project, visible }: { project: Project; visible: boolea
   );
 }
 
-function ProjectInfo({ project, visible }: { project: Project; visible: boolean }) {
-  const { t } = useLang();
+export function ProjectInfo({ project, visible }: { project: Project; visible: boolean }) {
+  const { t, lang } = useLang();
   const cat = inferCategory(project);
   const catStyle = CATEGORY_COLORS[cat] ?? CATEGORY_COLORS["Web App"];
   // Keep the project visible, but do not send visitors to the unavailable deployment.
   // A replacement URL entered in the admin dashboard will still be shown.
-  const liveUrl = project.liveUrl?.replace(/\/$/, "") === "https://diaa-elden-shop.vercel.app"
-    ? null : project.liveUrl;
+  const normalizedLiveUrl = resolveProjectLiveUrl(project);
+  const liveUrl = normalizedLiveUrl?.replace(/\/$/, "") === "https://diaa-elden-shop.vercel.app"
+    ? null : normalizedLiveUrl;
+  const githubUrl = normalizeProjectUrl(project.githubUrl);
   return (
     <div style={{ opacity: visible ? 1 : 0, transform: visible ? "translateY(0)" : "translateY(6px)", transition: "opacity 0.35s ease 0.08s, transform 0.35s ease 0.08s", textAlign: "left" }}>
       <h3 style={{ fontSize: "1.35rem", fontWeight: 700, color: "hsl(var(--foreground))", margin: "0 0 8px 0", letterSpacing: "-0.02em" }}>{project.title}</h3>
-      <p style={{ fontSize: "0.875rem", color: "hsl(var(--muted-foreground))", margin: "0 0 16px 0", maxWidth: 520, lineHeight: 1.6 }}>{project.description}</p>
+      <p style={{ fontSize: "0.875rem", color: "hsl(var(--muted-foreground))", margin: "0 0 16px 0", maxWidth: 520, lineHeight: 1.6 }}>
+        {isBmoToolsProject(project)
+          ? (lang === "ar" ? "أدوات عملية للمستندات والصور والمطورين والذكاء الاصطناعي، بالعربية والإنجليزية." : "Practical PDF, image, developer and AI tools, in Arabic and English.")
+          : project.description}
+      </p>
 
       {project.technologies && project.technologies.length > 0 && (
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, justifyContent: "flex-start", marginBottom: 16 }}>
@@ -170,8 +234,8 @@ function ProjectInfo({ project, visible }: { project: Project; visible: boolean 
             <ExternalLink size={13} /> {t.portfolio.live_demo}
           </a>
         )}
-        {project.githubUrl && (
-          <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" data-testid={`link-github-${project.id}`}
+        {githubUrl && (
+          <a href={githubUrl} target="_blank" rel="noopener noreferrer" data-testid={`link-github-${project.id}`}
             style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "7px 18px", borderRadius: 8, fontSize: 13, fontWeight: 600, background: "hsl(var(--card))", color: "hsl(var(--foreground))", textDecoration: "none", border: "1px solid hsl(var(--border))", transition: "border-color 0.15s" }}>
             <Github size={13} /> {t.portfolio.github}
           </a>
@@ -196,12 +260,6 @@ function ProjectViewer({ projects }: { projects: Project[] }) {
   const prev = () => navigate(current === 0 ? count - 1 : current - 1);
   const next = () => navigate(current === count - 1 ? 0 : current + 1);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "ArrowLeft") prev(); if (e.key === "ArrowRight") next(); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [current]);
-
   if (count === 0) return null;
   const project = projects[current];
   const cat = inferCategory(project);
@@ -210,7 +268,10 @@ function ProjectViewer({ projects }: { projects: Project[] }) {
   const total = String(count).padStart(2, "0");
 
   return (
-    <div style={{ background: "hsl(var(--card))", borderRadius: 16, padding: "28px 0 32px", border: "1px solid hsl(var(--border))" }}>
+    <div onKeyDown={event => {
+      if (event.key === "ArrowLeft") { event.preventDefault(); prev(); }
+      if (event.key === "ArrowRight") { event.preventDefault(); next(); }
+    }} style={{ background: "hsl(var(--card))", borderRadius: 16, padding: "28px 0 32px", border: "1px solid hsl(var(--border))" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 28px 20px" }}>
         <span style={{ fontSize: 11, fontWeight: 600, padding: "4px 12px", borderRadius: 99, background: catStyle.bg, color: catStyle.text, border: `1px solid ${catStyle.border}`, opacity: visible ? 1 : 0, transition: "opacity 0.25s ease", letterSpacing: "0.03em", textTransform: "uppercase" }} data-testid="tag-category">{cat}</span>
         <span style={{ fontSize: 13, fontFamily: "monospace", color: "hsl(var(--muted-foreground))", letterSpacing: "0.05em", opacity: visible ? 1 : 0, transition: "opacity 0.25s ease" }} data-testid="text-counter">{idx} / {total}</span>
@@ -223,12 +284,12 @@ function ProjectViewer({ projects }: { projects: Project[] }) {
       </div>
 
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", padding: "24px 28px 0" }}>
-        <button onClick={prev} data-testid="button-prev-project"
+        <button onClick={prev} aria-label="Previous project" data-testid="button-prev-project"
           style={{ width: 40, height: 40, borderRadius: "50%", border: "1px solid hsl(var(--border))", background: "hsl(var(--card))", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", color: "hsl(var(--muted-foreground))", transition: "all 0.15s", boxShadow: "0 1px 3px rgba(0,0,0,0.06)", flexShrink: 0 }}>
           <ChevronLeft size={18} />
         </button>
-        <div style={{ flex: 1, padding: "0 24px" }}><ProjectInfo project={project} visible={visible} /></div>
-        <button onClick={next} data-testid="button-next-project"
+        <div style={{ flex: 1, minWidth: 0, padding: "0 24px" }}><ProjectInfo project={project} visible={visible} /></div>
+        <button onClick={next} aria-label="Next project" data-testid="button-next-project"
           style={{ width: 40, height: 40, borderRadius: "50%", border: "1px solid hsl(var(--border))", background: "hsl(var(--card))", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", color: "hsl(var(--muted-foreground))", transition: "all 0.15s", boxShadow: "0 1px 3px rgba(0,0,0,0.06)", flexShrink: 0 }}>
           <ChevronRight size={18} />
         </button>
@@ -236,7 +297,7 @@ function ProjectViewer({ projects }: { projects: Project[] }) {
 
       <div style={{ display: "flex", gap: 6, justifyContent: "center", marginTop: 20 }}>
         {projects.map((_, i) => (
-          <button key={i} onClick={() => navigate(i)} data-testid={`button-dot-${i}`}
+          <button key={i} onClick={() => navigate(i)} aria-label={`Show project ${i + 1}`} aria-current={i === current ? "true" : undefined} data-testid={`button-dot-${i}`}
             style={{ width: i === current ? 20 : 7, height: 7, borderRadius: 99, border: "none", background: i === current ? "hsl(var(--foreground))" : "hsl(var(--muted-foreground) / 0.4)", cursor: "pointer", padding: 0, transition: "all 0.25s ease" }} />
         ))}
       </div>
@@ -265,10 +326,11 @@ function ViewerSkeleton() {
 
 export default function PortfolioSection() {
   const { t } = useLang();
-  const { data: projects = [], isLoading } = useQuery<Project[]>({
+  const { data: fetchedProjects = [] } = useQuery<Project[]>({
     queryKey: ["sb-projects"],
-    queryFn: () => import("@/lib/supabase").then(m => m.fetchProjects(false)),
+    queryFn: () => import("@/lib/supabase").then(m => m.fetchProjects(false)).catch(() => []),
   });
+  const projects = ensureBmoToolsProject(fetchedProjects);
 
   return (
     <section id="portfolio" className="section-padding">
@@ -279,9 +341,7 @@ export default function PortfolioSection() {
           <p className="section-subtitle">{t.portfolio.subtitle}</p>
         </div>
 
-        {isLoading ? <ViewerSkeleton /> : projects.length === 0 ? (
-          <div style={{ textAlign: "center", padding: "80px 0", color: "hsl(var(--muted-foreground))", fontSize: 14 }}>No projects to display yet.</div>
-        ) : <ProjectViewer projects={projects} />}
+        <ProjectViewer projects={projects} />
       </div>
     </section>
   );

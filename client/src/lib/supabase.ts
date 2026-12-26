@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { projectUrlForSave } from "@shared/project-url";
 
 const url = import.meta.env.VITE_SUPABASE_URL as string;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
@@ -195,7 +196,8 @@ export async function createProject(p: {
   const { data, error } = await supabase.from("projects").insert([{
     title: p.title, description: p.description,
     image_url: p.imageUrl ?? null, technologies: p.technologies ?? [],
-    live_url: p.liveUrl ?? null, github_url: p.githubUrl ?? null, is_visible: p.isVisible ?? true,
+    live_url: projectUrlForSave(p.liveUrl, "Live URL"),
+    github_url: projectUrlForSave(p.githubUrl, "GitHub URL"), is_visible: p.isVisible ?? true,
   }]).select().single();
   if (error) throw new Error(error.message);
   return toProject(data);
@@ -211,8 +213,8 @@ export async function updateProject(id: number, p: Partial<{
   if (p.description !== undefined) patch.description = p.description;
   if (p.imageUrl !== undefined) patch.image_url = p.imageUrl;
   if (p.technologies !== undefined) patch.technologies = p.technologies;
-  if (p.liveUrl !== undefined) patch.live_url = p.liveUrl;
-  if (p.githubUrl !== undefined) patch.github_url = p.githubUrl;
+  if (p.liveUrl !== undefined) patch.live_url = projectUrlForSave(p.liveUrl, "Live URL");
+  if (p.githubUrl !== undefined) patch.github_url = projectUrlForSave(p.githubUrl, "GitHub URL");
   if (p.isVisible !== undefined) patch.is_visible = p.isVisible;
   const { data, error } = await supabase.from("projects").update(patch).eq("id", id).select().single();
   if (error) throw new Error(error.message);

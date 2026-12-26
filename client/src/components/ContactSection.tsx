@@ -453,7 +453,8 @@ export default function ContactSection() {
                       <Icon size={18} />
                     </a>
                     <div
-                      className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 px-2 py-1 rounded text-xs font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10"
+                      aria-hidden="true"
+                      className="hidden sm:block absolute bottom-full mb-2 left-1/2 -translate-x-1/2 px-2 py-1 rounded text-xs font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10"
                       style={{ background: "#161b22", color: "#e6edf3", border: "1px solid #30363d" }}
                     >
                       {tip}
